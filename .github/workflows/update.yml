@@ -1,0 +1,135 @@
+name: Market Liquidity Monitor Update
+
+on:
+  schedule:
+    # Daily Tue-Sat at 00:00 UTC = 08:00 AM HKT (data refresh only)
+    - cron: "0 0 * * 2-6"
+    # Weekly Monday at 00:00 UTC = 08:00 AM HKT (data refresh + email digest)
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+    inputs:
+      send_email:
+        description: "Send weekly email digest after updating data"
+        type: boolean
+        default: false
+      reason:
+        description: "Optional note (e.g. Post-H.4.1 / Quarter-end repo)"
+        type: string
+        default: "on-demand refresh"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: market-liquidity-update
+  cancel-in-progress: false
+
+jobs:
+  update-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch live public liquidity feeds and rebuild dashboard
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python3 update_dashboard.py
+
+      - name: Publish run summary
+        run: |
+          python3 - << 'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open("data/liquidity_data.json"))
+          m, c, k = d["meta"], d["composite"], d["kpis"]
+          print(f"## Market Liquidity Monitor — Refreshed ({m['generated_at_hkt']})")
+          print("")
+          print(f"- **Composite Liquidity Score**: **{c['overall_score']:.1f} / 100** — **{c['overall_regime']['label']}**")
+          print(f"- **Impulse**: 4W `{c['impulse_4w']:+.1f}` · 13W `{c['impulse_13w']:+.1f}` ({c['impulse_label']})")
+          print(f"- **Fed Net Liquidity**: `${k['fed_netliq_t']:.2f}T` (`{k['fed_netliq_4w_b']:+,.0f}B` 4W) · **Reserves % GDP**: `{k['res_gdp_pct']:.2f}%`")
+          print(f"- **SOFR − IORB**: `{k['sofr_iorb_bps']:+.1f} bps` · **Global G5 M2**: `${k['g5_m2_t']:.1f}T` (`{k['g5_m2_yoy']:+.2f}%` YoY)")
+          print(f"- **MOVE**: `{k['move']:.1f}` · **OFR FSI**: `{k['ofr_fsi']:+.2f}`")
+          print("")
+          print("### Pillar Scores")
+          print("| Pillar | Weight | Score | Regime |")
+          print("|---|---:|---:|---|")
+          for pk in ("fed", "repo", "money", "global", "stress"):
+              p = c["pillars"][pk]
+              print(f"| {p['label']} | {p['weight']}% | **{p['score']:.1f}** | {p['regime']['label']} |")
+          print("")
+          print("### Feed Health")
+          print("| Feed | Status | Latest | Transport | Count |")
+          print("|---|---|---:|---|---:|")
+          for name, info in m["source_status"].items():
+              print(f"| {name} | `{info['status']}` | {info.get('last_date') or '—'} | `{info.get('transport')}` | {info.get('count', 0)} |")
+          EOF
+
+      - name: Upload dashboard, data & email digest artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-liquidity-dashboard
+          path: |
+            data/liquidity_data.json
+            data/weekly_email.html
+            index.html
+            market_liquidity_dashboard.html
+          retention-days: 30
+
+      - name: Prepare GitHub Pages artifact
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages bundle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Commit and push updated dashboard to main
+        env:
+          REFRESH_REASON: ${{ github.event.inputs.reason || 'scheduled refresh' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/liquidity_data.json data/weekly_email.html index.html market_liquidity_dashboard.html
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          DATE_UTC=$(date -u +"%Y-%m-%d")
+          git commit -m "chore(data): market liquidity refresh — ${REFRESH_REASON} (${DATE_UTC})"
+          git pull --rebase -X ours origin main
+          git push origin main
+
+      - name: Send weekly Market Liquidity email digest
+        if: github.event.schedule == '0 0 * * 1' || inputs.send_email == true
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          DASHBOARD_URL: https://msmwong.github.io/market-liquidity-dashboard/
+        run: python3 scripts/send_email.py
+
+  deploy-pages:
+    needs: update-and-notify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy refreshed dashboard to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
