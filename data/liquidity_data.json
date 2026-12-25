@@ -4,8 +4,8 @@
     "repo_name": "market-liquidity-dashboard",
     "workflow_file": "update.yml",
     "dashboard_url": "https://msmwong.github.io/market-liquidity-dashboard/",
-    "generated_at_utc": "2026-12-25T14:24:11Z",
-    "generated_at_hkt": "2026-12-25 22:24 HKT",
+    "generated_at_utc": "2026-12-25T14:50:34Z",
+    "generated_at_hkt": "2026-12-25 22:50 HKT",
     "as_of_date": "2026-12-24",
     "const_fx_ref_date": "2020-01-03",
     "indicator_count": 22,
@@ -14,7 +14,7 @@
         "status": "ok",
         "count": 41,
         "last_date": "2026-12-28",
-        "transport": "curl/http2"
+        "transport": "fred_api"
       },
       "NY Fed SOFR": {
         "status": "ok",
@@ -98,7 +98,7 @@
         "status": "ok",
         "count": 250,
         "last_date": "2026-10-01",
-        "transport": "curl/http2"
+        "transport": "curl/http1.1"
       },
       "BoJ API (M2)": {
         "status": "ok",
