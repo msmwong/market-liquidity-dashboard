@@ -4,8 +4,8 @@
     "repo_name": "market-liquidity-dashboard",
     "workflow_file": "update.yml",
     "dashboard_url": "https://msmwong.github.io/market-liquidity-dashboard/",
-    "generated_at_utc": "2026-12-25T14:50:34Z",
-    "generated_at_hkt": "2026-12-25 22:50 HKT",
+    "generated_at_utc": "2026-12-26T05:16:11Z",
+    "generated_at_hkt": "2026-12-26 13:16 HKT",
     "as_of_date": "2026-12-24",
     "const_fx_ref_date": "2020-01-03",
     "indicator_count": 22,
@@ -84,8 +84,8 @@
       },
       "OFR FSI": {
         "status": "ok",
-        "count": 5321,
-        "last_date": "2026-12-22",
+        "count": 5322,
+        "last_date": "2026-12-23",
         "transport": "curl/http2"
       },
       "OFR STFM (10 series)": {
@@ -98,7 +98,7 @@
         "status": "ok",
         "count": 250,
         "last_date": "2026-10-01",
-        "transport": "curl/http1.1"
+        "transport": "curl/http2"
       },
       "BoJ API (M2)": {
         "status": "ok",
@@ -121,26 +121,26 @@
       "Yahoo Finance (10 tickers)": {
         "status": "ok",
         "count": 10,
-        "last_date": "2026-12-25",
+        "last_date": "2026-12-26",
         "transport": "curl/http2"
       },
       "DefiLlama Stablecoins": {
         "status": "ok",
-        "count": 3314,
-        "last_date": "2026-12-25",
+        "count": 3315,
+        "last_date": "2026-12-26",
         "transport": "curl/http2"
       }
     }
   },
   "composite": {
-    "overall_score": 50.9,
+    "overall_score": 51.0,
     "overall_regime": {
       "label": "NEUTRAL / WATCH",
       "level": "warn",
       "color": "#f59e0b"
     },
     "impulse_4w": 3.2,
-    "impulse_13w": -2.7,
+    "impulse_13w": -2.6,
     "impulse_label": "Stable",
     "pillars": {
       "fed": {
@@ -186,7 +186,7 @@
       "stress": {
         "label": "Stress & Depth",
         "weight": 20,
-        "score": 50.9,
+        "score": 51.1,
         "regime": {
           "label": "NEUTRAL / WATCH",
           "level": "warn",
@@ -222,8 +222,8 @@
     "g5_date": "2026-11-01",
     "move": 82.7,
     "move_date": "2026-12-24",
-    "ofr_fsi": -2.15,
-    "ofr_date": "2026-12-22"
+    "ofr_fsi": -2.25,
+    "ofr_date": "2026-12-23"
   },
   "recessions": [
     {
@@ -602,13 +602,13 @@
       "pillar": "Stress & Depth",
       "label": "OFR Financial Stress Index",
       "source": "OFR FSI",
-      "date": "2026-12-22",
-      "raw_val": -2.145,
-      "display_val": "-2.15",
-      "delta_1m": "-1.02",
-      "delta_3m": "+0.25",
-      "z_score": 0.81,
-      "score": 63.4,
+      "date": "2026-12-23",
+      "raw_val": -2.255,
+      "display_val": "-2.25",
+      "delta_1m": "-1.13",
+      "delta_3m": "+0.14",
+      "z_score": 0.88,
+      "score": 64.7,
       "signal": {
         "label": "SUPPORTIVE",
         "level": "cool",
@@ -8898,12 +8898,12 @@
       },
       {
         "date": "2026-12-24",
-        "overall": 50.9,
+        "overall": 51.0,
         "fed": 48.9,
         "repo": 48.8,
         "money": 65.6,
         "global": 44.7,
-        "stress": 50.9
+        "stress": 51.1
       }
     ],
     "overlay": [
@@ -18809,7 +18809,7 @@
       },
       {
         "date": "2026-12-24",
-        "composite": 50.9,
+        "composite": 51.0,
         "fed_nl": 5.876,
         "g5_m2": 108.73,
         "g5_m2_yoy": 4.97,
@@ -189876,7 +189876,7 @@
         "vix": 14.8,
         "vix3m": 18.7,
         "vix_ratio": 0.792,
-        "ofr_fsi": -2.145,
+        "ofr_fsi": -2.255,
         "nfci": -0.438,
         "anfci": -0.443,
         "nfci_lev": -0.023,
@@ -219928,6 +219928,18 @@
         "us": -1.009,
         "oae": -0.697,
         "em": -0.438
+      },
+      {
+        "date": "2026-12-23",
+        "fsi": -2.255,
+        "credit": -0.781,
+        "equity_val": -0.363,
+        "safe_assets": -0.303,
+        "funding": -0.149,
+        "volatility": -0.659,
+        "us": -1.087,
+        "oae": -0.733,
+        "em": -0.435
       }
     ],
     "amihud": [
