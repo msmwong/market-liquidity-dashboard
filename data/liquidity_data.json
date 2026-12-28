@@ -4,8 +4,8 @@
     "repo_name": "market-liquidity-dashboard",
     "workflow_file": "update.yml",
     "dashboard_url": "https://msmwong.github.io/market-liquidity-dashboard/",
-    "generated_at_utc": "2026-12-26T05:16:11Z",
-    "generated_at_hkt": "2026-12-26 13:16 HKT",
+    "generated_at_utc": "2026-12-28T04:48:15Z",
+    "generated_at_hkt": "2026-12-28 12:48 HKT",
     "as_of_date": "2026-12-24",
     "const_fx_ref_date": "2020-01-03",
     "indicator_count": 22,
@@ -121,13 +121,13 @@
       "Yahoo Finance (10 tickers)": {
         "status": "ok",
         "count": 10,
-        "last_date": "2026-12-26",
+        "last_date": "2026-12-28",
         "transport": "curl/http2"
       },
       "DefiLlama Stablecoins": {
         "status": "ok",
-        "count": 3315,
-        "last_date": "2026-12-26",
+        "count": 3317,
+        "last_date": "2026-12-28",
         "transport": "curl/http2"
       }
     }
