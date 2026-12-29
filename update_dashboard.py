@@ -1864,7 +1864,349 @@ def build_dataset(
             "amihud": ami_daily_rows,
         },
     }
+    dataset["observations"] = build_key_observations(dataset)
     return dataset
+
+
+# =========================== KEY OBSERVATIONS ENGINE ===========================
+
+def build_key_observations(dataset: Dict[str, Any]) -> Dict[str, Any]:
+    """Generate dynamic, data-driven liquidity commentary strictly from the live dataset."""
+    m = dataset.get("meta") or {}
+    c = dataset.get("composite") or {}
+    k = dataset.get("kpis") or {}
+    sc_rows: List[Dict[str, Any]] = dataset.get("scorecard") or []
+    ser = dataset.get("series") or {}
+
+    def last_row(key: str) -> Dict[str, Any]:
+        arr = ser.get(key) or []
+        return arr[-1] if arr else {}
+
+    def last_non_null(key: str, field: str) -> Optional[float]:
+        for row in reversed(ser.get(key) or []):
+            v = row.get(field)
+            if isinstance(v, (int, float)) and math.isfinite(v):
+                return float(v)
+        return None
+
+    def fv(v: Any, spec: str = ".1f", prefix: str = "", suffix: str = "") -> str:
+        if v is None or not isinstance(v, (int, float)) or not math.isfinite(v):
+            return "—"
+        s = format(float(v), spec)
+        if prefix and s and s[0] in "+-":
+            return f"{s[0]}{prefix}{s[1:]}{suffix}"
+        return f"{prefix}{s}{suffix}"
+
+    def level_of(score: Optional[float]) -> str:
+        if score is None:
+            return "warn"
+        if score >= 80:
+            return "ok"
+        if score >= 60:
+            return "cool"
+        if score >= 40:
+            return "warn"
+        if score >= 20:
+            return "orange"
+        return "alert"
+
+    fed_l = last_row("fed")
+    sofr_l = last_row("sofr_daily")
+    repo_l = last_row("repo_weekly")
+    mon_l = last_row("money")
+    mmf_l = last_row("ofr_mmf")
+    glob_l = last_row("global")
+    str_l = last_row("stress")
+    fsi_l = last_row("ofr_fsi")
+
+    sc_by_id: Dict[str, Dict[str, Any]] = {r.get("id", ""): r for r in sc_rows}
+    scored = [r for r in sc_rows if isinstance(r.get("score"), (int, float)) and math.isfinite(r["score"])]
+    scored_desc = sorted(scored, key=lambda r: float(r["score"]), reverse=True)
+    scored_asc = sorted(scored, key=lambda r: float(r["score"]))
+
+    def _pack_driver(r: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "id": r.get("id"),
+            "label": r.get("label", "—"),
+            "display_val": r.get("display_val", "—"),
+            "score": rnum(r.get("score"), 1),
+            "z_score": rnum(r.get("z_score"), 2),
+            "pillar_key": r.get("pillar_key", "all"),
+            "signal": r.get("signal") or {"label": "N/A", "level": "neutral", "color": "#94a3b8"},
+        }
+
+    top_drivers = [_pack_driver(r) for r in scored_desc[:3]]
+    top_drags = [_pack_driver(r) for r in scored_asc[:3]]
+
+    counts = c.get("counts") or {}
+    breadth = {
+        "supportive": int(counts.get("ok", 0)) + int(counts.get("cool", 0)),
+        "neutral": int(counts.get("warn", 0)),
+        "tight": int(counts.get("orange", 0)) + int(counts.get("alert", 0)),
+        "total": len(sc_rows),
+    }
+
+    pillars = c.get("pillars") or {}
+    p_list = [(pk, p) for pk, p in pillars.items() if isinstance(p.get("score"), (int, float))]
+    best_p = max(p_list, key=lambda x: float(x[1]["score"]))[1] if p_list else None
+    worst_p = min(p_list, key=lambda x: float(x[1]["score"]))[1] if p_list else None
+
+    ov_score = c.get("overall_score")
+    ov_reg = (c.get("overall_regime") or {}).get("label", "N/A")
+    imp_4w = c.get("impulse_4w")
+    imp_13w = c.get("impulse_13w")
+    imp_lbl = (c.get("impulse_label") or "Stable").lower()
+    headline = (
+        f"Aggregate market liquidity sits at {fv(ov_score, '.1f')}/100 ({ov_reg}), "
+        f"with a {imp_lbl} impulse (4W: {fv(imp_4w, '+.1f')} pts, 13W: {fv(imp_13w, '+.1f')} pts) "
+        f"and {breadth['supportive']}/{breadth['total']} indicators supportive versus {breadth['tight']} tightening/stressed."
+    )
+    if best_p and worst_p:
+        headline += (
+            f" {best_p.get('label')} leads ({fv(best_p.get('score'), '.1f')}/100), "
+            f"while {worst_p.get('label')} lags ({fv(worst_p.get('score'), '.1f')}/100)."
+        )
+
+    # 1. Fed Balance Sheet & Reserves
+    fed_score = (pillars.get("fed") or {}).get("score")
+    rrp_b = k.get("fed_rrp_b")
+    res_gdp = k.get("res_gdp_pct")
+    if res_gdp is not None and res_gdp >= 10.0:
+        res_band = "above the 10% ample threshold"
+    elif res_gdp is not None and res_gdp >= 9.0:
+        res_band = "in the 9–10% watch zone"
+    elif res_gdp is not None and res_gdp >= 8.0:
+        res_band = "inside the lower 8–9% watch band approaching scarcity"
+    else:
+        res_band = "below the 8% scarcity threshold"
+    rrp_note = (
+        f"With ON RRP virtually depleted at {fv(rrp_b, '.1f', '$', 'B')}, Treasury TGA swings "
+        f"(currently {fv(k.get('fed_tga_b'), ',.0f', '$', 'B')}) now pass directly through to bank reserves dollar-for-dollar."
+        if (rrp_b is not None and rrp_b < 50.0)
+        else f"ON RRP still buffers {fv(rrp_b, '.1f', '$', 'B')} alongside a {fv(k.get('fed_tga_b'), ',.0f', '$', 'B')} TGA balance."
+    )
+    bs_b = fed_l.get("backstop_b")
+    srf_b = fed_l.get("srf_b")
+    dw_b = fed_l.get("dw_b")
+    swpt_b = fed_l.get("swpt_b")
+    fed_body = (
+        f"Fed Net Liquidity (WALCL − TGA − ON RRP) stands at {fv(k.get('fed_netliq_t'), '.2f', '$', 'T')} "
+        f"(4W: {fv(k.get('fed_netliq_4w_b'), '+,.0f', '$', 'B')}, 13W: {fv(k.get('fed_netliq_13w_b'), '+,.0f', '$', 'B')}, "
+        f"YoY: {fv(fed_l.get('nl_yoy_pct'), '+.2f', '', '%')}). "
+        f"Bank reserves sit at {fv(k.get('res_t'), '.2f', '$', 'T')} ({fv(res_gdp, '.2f', '', '%')} of GDP), {res_band}. "
+        f"{rrp_note} Emergency backstops total {fv(bs_b, '.1f', '$', 'B')} "
+        f"(SRF {fv(srf_b, '.1f', '$', 'B')}, Discount Window {fv(dw_b, '.1f', '$', 'B')}, FX Swaps {fv(swpt_b, '.1f', '$', 'B')})."
+    )
+
+    # 2. Repo & Funding Plumbing
+    repo_score = (pillars.get("repo") or {}).get("score")
+    si_d = sofr_l.get("sofr_iorb")
+    si_5d = repo_l.get("sofr_iorb")
+    p99_iorb = sofr_l.get("p99_iorb")
+    p99_p1 = sofr_l.get("p99_p1")
+    st_5d = repo_l.get("sofr_tgcr")
+    cp_spr = repo_l.get("cp_fin_tbill")
+    pd_pos = repo_l.get("pd_pos_b")
+    pd_fails = repo_l.get("pd_fails_b")
+    si_tone = (
+        "pointing to active secured-funding pressure above the reserve rate"
+        if (si_d is not None and si_d >= 5.0)
+        else "remaining contained near the Fed's administered floor"
+        if (si_d is not None and si_d <= 1.0)
+        else "trading modestly positive as cash cushions thin"
+    )
+    repo_body = (
+        f"Daily SOFR − IORB printed {fv(si_d, '+.1f', '', ' bps')} (5D MA: {fv(si_5d, '+.1f', '', ' bps')}), {si_tone}. "
+        f"Tail stress shows 99th-pct SOFR at {fv(p99_iorb, '+.1f', '', ' bps')} vs. IORB with a {fv(p99_p1, '.1f', '', ' bps')} intraday 99th–1st range; "
+        f"cleared-minus-tri-party SOFR − TGCR averages {fv(st_5d, '+.1f', '', ' bps')}. "
+        f"Primary dealers carry {fv(pd_pos, ',.1f', '$', 'B')} in net Treasuries with {fv(pd_fails, '.1f', '$', 'B')} in fails-to-deliver, "
+        f"while 3M Financial CP − T-Bill sits at {fv(cp_spr, '+.1f', '', ' bps')}."
+    )
+
+    # 3. Broad Money, Bank Credit & MMFs
+    mon_score = (pillars.get("money") or {}).get("score")
+    m2_yoy = mon_l.get("m2_yoy")
+    m2_3m = mon_l.get("m2_3m_ann")
+    bkcr_yoy = mon_l.get("bkcr_yoy")
+    ci_yoy = mon_l.get("ci_yoy")
+    sloos = mon_l.get("sloos")
+    mmf_tot = mmf_l.get("tot_t") if mmf_l.get("tot_t") is not None else mon_l.get("mmf_tot_t")
+    mmf_tsy = mmf_l.get("tsy_t")
+    mmf_repo = mmf_l.get("priv_repo_t")
+    sloos_desc = (
+        "near neutral — removing a major credit headwind"
+        if (sloos is not None and -5.0 <= sloos <= 5.0)
+        else "net easing lending standards"
+        if (sloos is not None and sloos < -5.0)
+        else "net tightening lending standards"
+    )
+    mon_body = (
+        f"US M2 is expanding {fv(m2_yoy, '+.2f', '', '%')} YoY ({fv(m2_3m, '+.2f', '', '%')} 3M annualized) "
+        f"to {fv(mon_l.get('m2_t'), '.2f', '$', 'T')}, supported by private credit creation: "
+        f"commercial bank credit is up {fv(bkcr_yoy, '+.2f', '', '%')} YoY and C&I loans are growing {fv(ci_yoy, '+.2f', '', '%')} YoY. "
+        f"Fed SLOOS stands at {fv(sloos, '+.1f', '', '%')} ({sloos_desc}). "
+        f"Money Market Fund dry powder holds {fv(mmf_tot, '.2f', '$', 'T')}"
+        + (
+            f" (OFR mix: {fv(mmf_tsy, '.2f', '$', 'T')} Treasuries, {fv(mmf_repo, '.2f', '$', 'T')} private repo)."
+            if (mmf_tsy is not None and mmf_repo is not None)
+            else "."
+        )
+    )
+
+    # 4. Global Liquidity & Offshore USD
+    gl_score = (pillars.get("global") or {}).get("score")
+    g5_yoy = glob_l.get("g5_yoy")
+    g5_cfx_yoy = glob_l.get("g5_cfx_yoy")
+    g5_3m = glob_l.get("g5_3m_ann")
+    g3_yoy = glob_l.get("g3_yoy")
+    g3_cfx_yoy = glob_l.get("g3_cfx_yoy")
+    cn_m2 = glob_l.get("cn_m2_yoy")
+    cn_m1 = glob_l.get("cn_m1_yoy")
+    usd_6m = glob_l.get("dtwex_26w")
+    st_b = glob_l.get("stables_b")
+    st_yoy = glob_l.get("stables_yoy")
+    fx_note = (
+        f"Constant-FX G5 YoY is {fv(g5_cfx_yoy, '+.2f', '', '%')}, indicating FX swings are modestly boosting USD totals."
+        if (g5_yoy is not None and g5_cfx_yoy is not None and g5_yoy > g5_cfx_yoy + 0.15)
+        else f"Constant-FX G5 YoY is {fv(g5_cfx_yoy, '+.2f', '', '%')}, indicating USD strength is weighing on translated liquidity."
+        if (g5_yoy is not None and g5_cfx_yoy is not None and g5_yoy < g5_cfx_yoy - 0.15)
+        else f"Constant-FX G5 YoY closely matches at {fv(g5_cfx_yoy, '+.2f', '', '%')}."
+    )
+    gl_body = (
+        f"Global G5 broad money totals {fv(glob_l.get('g5_usd'), '.1f', '$', 'T')} USD "
+        f"({fv(g5_yoy, '+.2f', '', '%')} YoY, {fv(g5_3m, '+.2f', '', '%')} 3M ann.). {fx_note} "
+        f"G3 central bank balance sheets are {fv(g3_yoy, '+.2f', '', '%')} YoY in USD ({fv(g3_cfx_yoy, '+.2f', '', '%')} constant-FX). "
+        f"China M2 grows {fv(cn_m2, '+.1f', '', '%')} YoY (M1: {fv(cn_m1, '+.1f', '', '%')}), "
+        f"while Broad USD moved {fv(usd_6m, '+.2f', '', '%')} over 6M ({'tightening' if (usd_6m or 0) > 1.0 else 'easing' if (usd_6m or 0) < -1.0 else 'neutral for'} offshore dollar funding) "
+        f"and USD stablecoins stand at {fv(st_b, '.1f', '$', 'B')} ({fv(st_yoy, '+.1f', '', '%')} YoY)."
+    )
+
+    # 5. Collateral Volatility, Stress & Market Depth
+    st_score = (pillars.get("stress") or {}).get("score")
+    move_v = k.get("move")
+    vix_r = str_l.get("vix_ratio")
+    fsi_v = k.get("ofr_fsi")
+    fsi_cats = [
+        ("Credit", fsi_l.get("credit")),
+        ("Equity Val.", fsi_l.get("equity_val")),
+        ("Safe Assets", fsi_l.get("safe_assets")),
+        ("Funding", fsi_l.get("funding")),
+        ("Volatility", fsi_l.get("volatility")),
+    ]
+    fsi_cats_ok = [(nm, val) for nm, val in fsi_cats if isinstance(val, (int, float))]
+    top_fsi_cat = max(fsi_cats_ok, key=lambda x: x[1]) if fsi_cats_ok else None
+    nfci_v = str_l.get("nfci")
+    stl_v = str_l.get("stlfsi")
+    hy_oas = str_l.get("hy_oas")
+    hy_sc = sc_by_id.get("st_hy") or {}
+    ami_z = str_l.get("ami_comp_z")
+    fsi_detail = (
+        f" (least-loose sub-component: {top_fsi_cat[0]} at {fv(top_fsi_cat[1], '+.2f')})"
+        if top_fsi_cat
+        else ""
+    )
+    st_body = (
+        f"Treasury volatility MOVE is {fv(move_v, '.1f')} (benign collateral-haircut backdrop below 100) "
+        f"with VIX/VIX3M at {fv(vix_r, '.3f')} ({'in contango — calm' if (vix_r or 0) < 1.0 else 'INVERTED — acute stress'}). "
+        f"OFR FSI prints {fv(fsi_v, '+.2f')}{fsi_detail}, Chicago Fed NFCI is {fv(nfci_v, '+.3f')}, and STLFSI4 is {fv(stl_v, '+.3f')}. "
+        f"Credit spreads show HY OAS at {fv(hy_oas, '.2f', '', '%')} (trailing 5Y liquidity Z: {fv(hy_sc.get('z_score'), '+.2f')}σ), "
+        f"while composite ETF Amihud depth Z stands at {fv(ami_z, '+.2f')}σ."
+    )
+
+    # 6. Key Watchpoints & Regime Triggers
+    drag_phrases = [
+        f"{d['label']} ({d['display_val']}, Z {fv(d['z_score'], '+.2f')}σ)"
+        for d in top_drags
+    ]
+    watch_sev = "alert" if any((d.get("score") or 50) < 20 for d in top_drags) else "orange" if any((d.get("score") or 50) < 35 for d in top_drags) else "warn"
+    watch_body = (
+        f"Current biggest drags: {', '.join(drag_phrases) if drag_phrases else 'none flagged'}. "
+        f"Regime-shift watchpoints to the downside: bank reserves slipping below 8.5% of GDP, sustained SOFR − IORB above +10 bps "
+        f"outside quarter-end, MOVE breaking above 110, or OFR FSI crossing above 0. "
+        f"Upside shift toward Ample (>60): reserves stabilizing ≥9.5% GDP, softer Broad USD, and re-accelerating G5 3M money impulse."
+    )
+
+    items = [
+        {
+            "id": "obs_fed",
+            "pillar_key": "fed",
+            "pillar_label": "Fed Balance Sheet",
+            "title": "Reserve Cushion Thinning Near Watch Threshold",
+            "severity": level_of(fed_score),
+            "metric_badge": f"NL {fv(k.get('fed_netliq_t'), '.2f', '$', 'T')} · {fv(res_gdp, '.2f', '', '%')} GDP",
+            "body": fed_body,
+        },
+        {
+            "id": "obs_repo",
+            "pillar_key": "repo",
+            "pillar_label": "Repo & Plumbing",
+            "title": "Overnight Repo Spreads & Tail Dispersion Check",
+            "severity": level_of(repo_score),
+            "metric_badge": f"SOFR−IORB {fv(si_d, '+.1f', '', ' bps')}",
+            "body": repo_body,
+        },
+        {
+            "id": "obs_money",
+            "pillar_key": "money",
+            "pillar_label": "Money & Credit",
+            "title": "Domestic Credit & Money Remain the Main Tailwind",
+            "severity": level_of(mon_score),
+            "metric_badge": f"M2 {fv(m2_yoy, '+.2f', '', '%')} · C&I {fv(ci_yoy, '+.1f', '', '%')}",
+            "body": mon_body,
+        },
+        {
+            "id": "obs_global",
+            "pillar_key": "global",
+            "pillar_label": "Global Liquidity",
+            "title": "Global G5 Money Growing Modestly Amid Firm USD",
+            "severity": level_of(gl_score),
+            "metric_badge": f"G5 {fv(g5_yoy, '+.2f', '', '%')} YoY",
+            "body": gl_body,
+        },
+        {
+            "id": "obs_stress",
+            "pillar_key": "stress",
+            "pillar_label": "Stress & Depth",
+            "title": "Calm Vol & Systemic Stress vs. Credit-Spread Z-Score",
+            "severity": level_of(st_score),
+            "metric_badge": f"MOVE {fv(move_v, '.1f')} · FSI {fv(fsi_v, '+.2f')}",
+            "body": st_body,
+        },
+        {
+            "id": "obs_watch",
+            "pillar_key": "watch",
+            "pillar_label": "Watchpoints",
+            "title": "Key Drags & Regime-Shift Triggers",
+            "severity": watch_sev,
+            "metric_badge": f"{breadth['tight']} tight · {breadth['supportive']} supportive",
+            "body": watch_body,
+        },
+    ]
+
+    # Dynamically refine titles so commentary never contradicts live regime state
+    if res_gdp is not None and res_gdp >= 10.0:
+        items[0]["title"] = "Ample Reserve Cushion Supports Base Liquidity"
+    elif res_gdp is not None and res_gdp < 8.5:
+        items[0]["title"] = "Reserves Approaching Scarcity Threshold"
+    if si_d is not None and si_d <= 0.0:
+        items[1]["title"] = "Abundant Overnight Cash Keeps Repo Easy"
+    elif si_d is not None and si_d >= 10.0:
+        items[1]["title"] = "Elevated Repo Pressure Signals Funding Stress"
+    if mon_score is not None and mon_score < 45.0:
+        items[2]["title"] = "Private Money & Bank Credit Creation Softening"
+    if g5_3m is not None and g5_3m > 4.0 and (usd_6m or 0) <= 0:
+        items[3]["title"] = "Global Money Impulse Re-Accelerating With Softer USD"
+    if (move_v or 0) >= 110.0 or (fsi_v or -1.0) > 0.0:
+        items[4]["title"] = "Elevated Collateral Vol & Systemic Stress"
+
+    return {
+        "as_of_date": m.get("as_of_date"),
+        "headline": headline,
+        "breadth": breadth,
+        "top_drivers": top_drivers,
+        "top_drags": top_drags,
+        "items": items,
+    }
 
 
 # =========================== EMAIL DIGEST ===========================
@@ -1873,6 +2215,7 @@ def render_weekly_email_html(dataset: Dict[str, Any]) -> str:
     m = dataset["meta"]
     c = dataset["composite"]
     k = dataset["kpis"]
+    obs = dataset.get("observations") or build_key_observations(dataset)
     reg = c["overall_regime"]
 
     def esc(x: Any) -> str:
@@ -1894,6 +2237,18 @@ def render_weekly_email_html(dataset: Dict[str, Any]) -> str:
             f'<div style="font-size:20px;font-weight:800;color:#0f172a;margin:3px 0;">{fval(p.get("score"), ".1f")}</div>'
             f'<div style="font-size:10px;font-weight:700;color:{pcol};">{esc(p["regime"]["label"])}</div>'
             f'</div></td>'
+        )
+
+    sev_color_map = {"ok": "#10b981", "cool": "#0891b2", "warn": "#d97706", "orange": "#ea580c", "alert": "#e11d48"}
+    obs_rows_html = ""
+    for it in (obs.get("items") or []):
+        icol = sev_color_map.get(it.get("severity", "warn"), "#64748b")
+        obs_rows_html += (
+            f'<tr><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;border-left:3px solid {icol};font-size:11.5px;line-height:1.45;color:#334155;">'
+            f'<strong style="color:#0f172a;">{esc(it.get("pillar_label",""))}: {esc(it.get("title",""))}</strong> '
+            f'<span style="color:{icol};font-size:10px;font-weight:700;">({esc(it.get("metric_badge",""))})</span><br>'
+            f'{esc(it.get("body",""))}'
+            f'</td></tr>'
         )
 
     rows_html = ""
@@ -1947,6 +2302,11 @@ def render_weekly_email_html(dataset: Dict[str, Any]) -> str:
         <td style="padding:10px 12px;border-right:1px solid #e2e8f0;font-size:11px;color:#475569;"><strong>Global G5 M2:</strong><br><span style="font-size:15px;font-weight:800;color:#0f172a;">{fval(k.get("g5_m2_yoy"), "+.2f", "", "%")}</span> ({fval(k.get("g5_m2_t"), ".1f", "$", "T")})</td>
         <td style="padding:10px 12px;font-size:11px;color:#475569;"><strong>MOVE / OFR FSI:</strong><br><span style="font-size:15px;font-weight:800;color:#0f172a;">{fval(k.get("move"), ".1f")} / {fval(k.get("ofr_fsi"), "+.2f")}</span></td>
       </tr>
+    </table>
+    <h2 style="margin:18px 0 8px;font-size:14px;color:#0f172a;">Key Observations</h2>
+    <p style="margin:0 0 8px;font-size:12px;color:#334155;line-height:1.45;">{esc(obs.get("headline",""))}</p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
+      {obs_rows_html}
     </table>
     <h2 style="margin:18px 0 8px;font-size:14px;color:#0f172a;">{len(dataset["scorecard"])}-Indicator Liquidity Scorecard</h2>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1px solid #e2e8f0;">
@@ -2135,6 +2495,44 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .pillar-mini:hover { border-color: var(--accent); background: var(--bg-hover); }
   .pillar-mini-top { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
   .pillar-mini-val { font-size: 1.22rem; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+
+  .obs-panel { margin-bottom: 22px; }
+  .obs-banner {
+    background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); margin-bottom: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .obs-banner-top {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .obs-headline { font-size: 0.88rem; font-weight: 600; color: var(--text); line-height: 1.48; flex: 1 1 420px; }
+  .obs-breadth { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .obs-tags-row {
+    display: flex; flex-wrap: wrap; gap: 10px 18px; padding-top: 9px; border-top: 1px solid var(--grid);
+    font-size: 0.74rem;
+  }
+  .obs-tags-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .obs-tags-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); }
+  .obs-tag {
+    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elev);
+    color: var(--text-muted); font-size: 0.71rem; white-space: nowrap;
+  }
+  .obs-tag strong { color: var(--text); font-weight: 700; }
+  .obs-tag.tailwind { border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.09); }
+  .obs-tag.drag { border-color: rgba(244, 63, 94, 0.35); background: rgba(244, 63, 94, 0.09); }
+  .obs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 900px) { .obs-grid { grid-template-columns: 1fr; } }
+  .obs-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px;
+    transition: border-color 0.15s;
+  }
+  .obs-card:hover { border-color: var(--accent); }
+  .obs-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .obs-jump { cursor: pointer; transition: opacity 0.15s; }
+  .obs-jump:hover { opacity: 0.8; }
+  .obs-card-title { font-size: 0.88rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+  .obs-card-body { font-size: 0.79rem; color: var(--text-muted); line-height: 1.5; }
 
   .section-block { margin-bottom: 26px; }
   .section-block.hidden { display: none; }
@@ -2346,6 +2744,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <!-- OVERVIEW SECTION -->
   <section class="section-block" data-section="all">
+    <div id="obsSection" class="obs-panel">
+      <div class="section-header">
+        <div class="section-title"><span class="section-dot" style="background:var(--emerald)"></span>Key Observations</div>
+        <div class="section-sub">Auto-generated cross-layer liquidity synthesis updated on every daily refresh</div>
+      </div>
+      <div id="obsBanner" class="obs-banner"></div>
+      <div id="obsGrid" class="obs-grid"></div>
+    </div>
+
     <div class="section-header">
       <div class="section-title"><span class="section-dot" style="background:var(--cyan)"></span>Composite Market Liquidity Index &amp; Risk-Asset Overlay</div>
       <div class="section-sub">Strictly causal 5-pillar weighted liquidity score (0–100: higher = more abundant / easing) with publication-lag enforcement</div>
@@ -4032,8 +4439,94 @@ function applyViewFilter() {
   });
 }
 
+function escHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function renderObservations() {
+  const wrap = document.getElementById("obsSection");
+  const banner = document.getElementById("obsBanner");
+  const grid = document.getElementById("obsGrid");
+  if (!wrap || !banner || !grid) return;
+  const obs = DATA.observations;
+  if (!obs || !obs.items || !obs.items.length) {
+    wrap.style.display = "none";
+    return;
+  }
+  wrap.style.display = "";
+  const reg = (DATA.composite && DATA.composite.overall_regime) || { color: "#f59e0b" };
+  const b = obs.breadth || { supportive: 0, neutral: 0, tight: 0, total: 0 };
+  const tagList = (arr, cls) => (arr || []).map(d =>
+    `<span class="obs-tag ${cls}" title="${escHtml(d.label)}: ${escHtml(d.display_val)} (score ${fmtNum(d.score, 0)})">${escHtml(d.label)}: <strong>${escHtml(d.display_val)}</strong></span>`
+  ).join("");
+  const sevColor = lvl => ({
+    ok: cssVar("--emerald"),
+    cool: cssVar("--cyan"),
+    warn: cssVar("--amber"),
+    orange: cssVar("--orange"),
+    alert: cssVar("--rose"),
+  }[lvl] || cssVar("--slate"));
+
+  banner.style.borderLeftColor = reg.color;
+  banner.innerHTML = `
+    <div class="obs-banner-top">
+      <div class="obs-headline">${escHtml(obs.headline || "")}</div>
+      <div class="obs-breadth">
+        <span class="pill pill-ok">${b.supportive} Supportive</span>
+        <span class="pill pill-warn">${b.neutral} Neutral</span>
+        <span class="pill pill-alert">${b.tight} Tight / Stress</span>
+      </div>
+    </div>
+    <div class="obs-tags-row">
+      <div class="obs-tags-group"><span class="obs-tags-lbl">Top Tailwinds:</span>${tagList(obs.top_drivers, "tailwind")}</div>
+      <div class="obs-tags-group"><span class="obs-tags-lbl">Key Drags:</span>${tagList(obs.top_drags, "drag")}</div>
+    </div>
+  `;
+
+  grid.innerHTML = obs.items.map(it => {
+    const col = sevColor(it.severity);
+    const isTab = ["fed", "repo", "money", "global", "stress"].includes(it.pillar_key);
+    const pBadgeCls = isTab ? `pill-${it.pillar_key}` : "pill-neutral";
+    const chipAttr = isTab
+      ? `class="pill ${pBadgeCls} obs-jump" data-jump="${it.pillar_key}" title="Open ${escHtml(it.pillar_label)} tab"`
+      : `class="pill ${pBadgeCls} obs-jump" data-jump="scorecard" title="Jump to Scorecard"`;
+    return `
+      <article class="obs-card" style="border-top:2px solid ${col}">
+        <div class="obs-card-head">
+          <span ${chipAttr}>${escHtml(it.pillar_label)}${isTab ? " &#8599;" : ""}</span>
+          <span class="pill ${pillClass(it.severity)}">${escHtml(it.metric_badge)}</span>
+        </div>
+        <div class="obs-card-title">${escHtml(it.title)}</div>
+        <p class="obs-card-body">${escHtml(it.body)}</p>
+      </article>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".obs-jump").forEach(el => {
+    el.addEventListener("click", () => {
+      const target = el.dataset.jump;
+      if (target === "scorecard") {
+        const sc = document.getElementById("scorecardTitle");
+        if (sc) sc.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      state.view = target;
+      document.querySelectorAll("#navTabs .nav-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.view === state.view));
+      applyViewFilter();
+      renderAllCharts();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
 function renderEverything() {
   renderHeaderAndKpis();
+  renderObservations();
   renderScorecard();
   applyViewFilter();
   renderAllCharts();
@@ -4611,11 +5104,13 @@ def main() -> int:
             print(f"[ERR] Missing {data_path}", file=sys.stderr)
             return 1
         ds = json.loads(data_path.read_text(encoding="utf-8"))
+        ds["observations"] = build_key_observations(ds)
+        data_path.write_text(json.dumps(ds, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
         (out_dir / "data" / "weekly_email.html").write_text(render_weekly_email_html(ds), encoding="utf-8")
         html_out = render_html(ds)
         (out_dir / "index.html").write_text(html_out, encoding="utf-8")
         (out_dir / "market_liquidity_dashboard.html").write_text(html_out, encoding="utf-8")
-        print("[OK] Rebuilt HTML & email from existing liquidity_data.json")
+        print("[OK] Rebuilt observations, JSON, HTML & email from existing liquidity_data.json")
         return 0
 
     run_refresh(args.start_date, out_dir, args.timeout)
