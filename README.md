@@ -2,7 +2,8 @@
 
 A **zero-dependency, auto-updating** institutional Market Liquidity dashboard powered by **100% keyless public data feeds**, pure Python 3.12 standard library, and self-contained offline HTML/SVG charts (zero external CDNs).
 
-**Live Dashboard:** [https://msmwong.github.io/market-liquidity-dashboard/](https://msmwong.github.io/market-liquidity-dashboard/)
+**Live Dashboard:** [https://msmwong.github.io/market-liquidity-dashboard/](https://msmwong.github.io/market-liquidity-dashboard/)  
+**User Guide:** [USER_GUIDE.md](USER_GUIDE.md) — full explanation of all 5 layers, 22 scored indicators, formulas, publication lags & diagnostic playbook
 
 ---
 
