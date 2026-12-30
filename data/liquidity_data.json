@@ -4,8 +4,8 @@
     "repo_name": "market-liquidity-dashboard",
     "workflow_file": "update.yml",
     "dashboard_url": "https://msmwong.github.io/market-liquidity-dashboard/",
-    "generated_at_utc": "2026-12-30T00:13:07Z",
-    "generated_at_hkt": "2026-12-30 08:13 HKT",
+    "generated_at_utc": "2026-12-30T05:41:41Z",
+    "generated_at_hkt": "2026-12-30 13:41 HKT",
     "as_of_date": "2026-12-29",
     "const_fx_ref_date": "2020-01-03",
     "indicator_count": 22,
@@ -126,8 +126,8 @@
       },
       "DefiLlama Stablecoins": {
         "status": "ok",
-        "count": 3318,
-        "last_date": "2026-12-29",
+        "count": 3319,
+        "last_date": "2026-12-30",
         "transport": "curl/http2"
       }
     }
@@ -583,7 +583,7 @@
       "label": "MOVE Treasury Volatility",
       "source": "Yahoo ^MOVE",
       "date": "2026-12-29",
-      "raw_val": 89.1382,
+      "raw_val": 89.14,
       "display_val": "89.1",
       "delta_1m": "-1.29",
       "delta_3m": "-18.15",
@@ -169230,7 +169230,7 @@
         "contrib_uk": -0.07,
         "dtwex": 125.37,
         "dtwex_26w": 3.88,
-        "dxy": 106.77,
+        "dxy": 106.81,
         "stables_b": 278.75,
         "stables_yoy": -7.6
       }
@@ -241848,7 +241848,7 @@
         "spy": 0.023,
         "tlt": 0.154,
         "hyg": 0.061,
-        "spy_dvol": 36.53,
+        "spy_dvol": 36.54,
         "tlt_dvol": 2.65,
         "hyg_dvol": 2.53
       }
