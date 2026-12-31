@@ -223,7 +223,19 @@
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 8px; margin-bottom: 6px;
   }
-  .chart-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
+  .chart-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .chart-info-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 19px; height: 19px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg-elev);
+    color: var(--text-dim); font-size: 0.7rem; font-weight: 700; line-height: 1;
+    cursor: pointer; transition: color 0.15s, border-color 0.15s, background 0.15s;
+    padding: 0; flex-shrink: 0;
+  }
+  .chart-info-btn:hover, .chart-info-btn:focus-visible {
+    color: var(--accent); border-color: var(--accent); background: rgba(56, 189, 248, 0.12);
+    outline: none;
+  }
   .chart-meta { font-size: 0.74rem; color: var(--text-dim); }
   .chart-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .chart-toggle {
@@ -290,13 +302,123 @@
   .tooltip {
     position: fixed; pointer-events: none; z-index: 999; background: var(--tooltip-bg);
     border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 0.76rem;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); min-width: 215px; display: none;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); min-width: 215px; max-width: 355px; line-height: 1.4; display: none;
   }
   .tooltip-date { font-weight: 700; margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px solid var(--border); color: var(--text); }
   .tooltip-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 1.5px 0; }
   .tooltip-label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); }
   .tooltip-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .tooltip-val { font-weight: 600; color: var(--text); }
+  .tooltip-guide {
+    margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .tooltip-guide.standalone { margin-top: 0; padding-top: 2px; border-top: none; }
+  .tooltip-guide-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .tooltip-guide-lbl {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim);
+  }
+  .tooltip-orient {
+    font-size: 0.67rem; font-weight: 700; padding: 1.5px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .tooltip-orient.orient-higher { background: rgba(16, 185, 129, 0.15); color: var(--emerald); }
+  .tooltip-orient.orient-lower { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+  .tooltip-orient.orient-mixed { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+  .tooltip-guide-body { font-size: 0.71rem; color: var(--text-muted); line-height: 1.4; }
+  .tooltip-guide-body strong { color: var(--text); font-weight: 600; }
+  .tooltip-guide-body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.68rem; background: var(--grid); padding: 0 3px; border-radius: 3px; color: var(--text); }
+  .tooltip-guide-hint { font-size: 0.66rem; color: var(--accent); margin-top: 2px; }
+
+  .modal-panel.guide-panel {
+    max-width: 1040px; width: 100%; height: min(88vh, 860px); display: flex; flex-direction: column;
+  }
+  .guide-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 18px; border-bottom: 1px solid var(--border); background: var(--bg-card); flex-shrink: 0;
+  }
+  .guide-jump-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .guide-jump-pills .filter-pill { font-size: 0.7rem; padding: 3px 8px; }
+  .guide-search-wrap { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  #guideSearch { min-width: 215px; width: 215px; font-size: 0.74rem; padding: 4px 9px; }
+  .guide-match-count { font-size: 0.71rem; color: var(--text-dim); white-space: nowrap; }
+  .guide-body { flex: 1; overflow-y: auto; padding: 18px 22px 28px; scroll-behavior: smooth; }
+  .guide-content { font-size: 0.84rem; color: var(--text-muted); line-height: 1.56; }
+  .guide-content h1 { font-size: 1.28rem; color: var(--text); margin: 0 0 8px; letter-spacing: -0.015em; }
+  .guide-content h2 { font-size: 1.06rem; color: var(--text); margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); letter-spacing: -0.01em; scroll-margin-top: 10px; }
+  .guide-content h3 { font-size: 0.94rem; color: var(--text); margin: 18px 0 8px; scroll-margin-top: 10px; }
+  .guide-content p { margin: 0 0 10px; }
+  .guide-content ul, .guide-content ol { margin: 0 0 11px 20px; }
+  .guide-content li { margin: 0 0 4px; }
+  .guide-content ul.guide-sublist { margin: 4px 0 4px 18px; }
+  .guide-content strong { color: var(--text); font-weight: 600; }
+  .guide-content a { color: var(--accent); text-decoration: none; }
+  .guide-content a:hover { text-decoration: underline; }
+  .guide-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76rem;
+    background: var(--bg-elev); border: 1px solid var(--border); padding: 1px 4px; border-radius: 4px; color: var(--text);
+  }
+  .guide-pre {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; overflow-x: auto; margin: 0 0 12px;
+  }
+  .guide-pre code { border: none; padding: 0; background: transparent; }
+  .guide-hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  .guide-math {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 16px; margin: 8px 0 12px; display: flex; align-items: center; justify-content: center;
+    gap: 5px; font-size: 0.94rem; color: var(--text); overflow-x: auto;
+  }
+  .guide-inline-math { font-family: Georgia, "Times New Roman", serif; color: var(--text); }
+  .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.15; font-size: 0.88em; }
+  .math-num { border-bottom: 1px solid var(--text-muted); padding: 0 5px 2px; }
+  .math-den { padding: 2px 5px 0; }
+  .guide-chain {
+    display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 6px;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 10px; margin: 12px 0 14px; overflow-x: auto;
+  }
+  .guide-chain-branch { display: flex; flex-direction: column; gap: 6px; flex: 1.2 1 0; min-width: 148px; }
+  .guide-chain-node {
+    display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; border-radius: 8px;
+    background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--slate);
+    flex: 1 1 0; min-width: 118px;
+  }
+  .guide-chain-branch .guide-chain-node { flex: none; min-width: 0; }
+  .guide-chain-node.n-fed { border-top-color: var(--accent); }
+  .guide-chain-node.n-repo { border-top-color: var(--violet); }
+  .guide-chain-node.n-money { border-top-color: var(--emerald); }
+  .guide-chain-node.n-global { border-top-color: var(--amber); }
+  .guide-chain-node.n-stress { border-top-color: var(--rose); }
+  .guide-chain-node.n-risk { border-top-color: var(--cyan); }
+  .gc-k { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); }
+  .gc-t { font-size: 0.72rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .guide-chain-arrow { font-size: 0.95rem; color: var(--text-dim); font-weight: 700; flex-shrink: 0; }
+  .guide-alert {
+    border-radius: 8px; padding: 10px 13px; margin: 10px 0 13px; border: 1px solid var(--border);
+    border-left-width: 4px; background: var(--bg-elev); font-size: 0.8rem;
+  }
+  .guide-alert.alert-note { border-left-color: var(--accent); }
+  .guide-alert.alert-important { border-left-color: var(--violet); }
+  .guide-alert.alert-tip { border-left-color: var(--emerald); }
+  .guide-alert.alert-warning, .guide-alert.alert-caution { border-left-color: var(--amber); }
+  .guide-alert-title { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text); margin-bottom: 3px; }
+  .guide-table-wrap { overflow-x: auto; margin: 8px 0 14px; border: 1px solid var(--border); border-radius: 9px; }
+  table.guide-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+  table.guide-table th {
+    background: var(--bg-elev); color: var(--text-dim); font-size: 0.67rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em; padding: 7px 9px; border-bottom: 1px solid var(--border);
+  }
+  table.guide-table td { padding: 7px 9px; border-bottom: 1px solid var(--grid); vertical-align: top; color: var(--text-muted); }
+  table.guide-table tbody tr:last-child td { border-bottom: none; }
+  table.guide-table tbody tr:nth-child(even) { background: var(--row-alt); }
+  .guide-hit { background: rgba(245, 158, 11, 0.16) !important; outline: 1px solid rgba(245, 158, 11, 0.45); border-radius: 4px; }
+  .guide-inline-link {
+    background: none; border: none; color: var(--accent); cursor: pointer;
+    font: inherit; font-weight: 600; text-decoration: underline; padding: 0; margin-left: 6px;
+  }
+  .guide-inline-link:hover { opacity: 0.82; }
 
   footer {
     margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border);
@@ -388,6 +510,7 @@
         <button data-range="MAX">MAX</button>
       </div>
       <button class="ctrl-btn" id="themeBtn" title="Toggle Dark/Light Theme">&#9790; Theme</button>
+      <button class="ctrl-btn" id="guideOpenBtn" title="Open User Guide &amp; Metric Reference">&#9432; User Guide</button>
       <button class="ctrl-btn primary" id="refreshOpenBtn" title="Refresh liquidity data on demand">
         <span id="refreshBtnIcon">&#8635;</span> Refresh Data
       </button>
@@ -799,7 +922,7 @@
     </div>
     <div class="source-grid" id="sourceGrid"></div>
     <div style="font-size:0.72rem;color:var(--text-dim);line-height:1.5;">
-      Methodology note: All indicators are scored causally using point-in-time trailing 5-year rolling Z-scores (clipped to ±3σ, mapped to 0–100) with explicit publication-lag offsets (H.4.1 +1d, PD/H.8 +8–9d, M2/G5 +15–30d, GDP/SLOOS +35d). Higher Composite Score indicates more abundant / easing liquidity. 100% keyless public data feeds. Informational research tool — not investment advice.
+      Methodology note: All indicators are scored causally using point-in-time trailing 5-year rolling Z-scores (clipped to ±3σ, mapped to 0–100) with explicit publication-lag offsets (H.4.1 +1d, PD/H.8 +8–9d, M2/G5 +15–30d, GDP/SLOOS +35d). Higher Composite Score indicates more abundant / easing liquidity. 100% keyless public data feeds. Informational research tool — not investment advice.<button type="button" class="guide-inline-link" id="footerGuideBtn">Open Full User Guide</button>
     </div>
   </footer>
 </div>
@@ -868,6 +991,111 @@
           <button class="action-btn secondary" id="pullLatestBtn">&#8681; Pull Latest Published Data</button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Attached Offline User Guide Modal -->
+<div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+  <div class="modal-panel guide-panel">
+    <div class="modal-head">
+      <div class="modal-title" id="guideModalTitle">&#9432; Market Liquidity Monitor — User Guide</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a class="ctrl-btn" id="openGuideGhLink" href="https://github.com/msmwong/market-liquidity-dashboard/blob/main/USER_GUIDE.md" target="_blank" rel="noopener" style="text-decoration:none;padding:5px 10px;font-size:0.74rem;">GitHub MD &#8599;</a>
+        <button class="modal-close" id="guideCloseBtn" aria-label="Close User Guide">&times;</button>
+      </div>
+    </div>
+    <div class="guide-toolbar">
+      <div class="guide-jump-pills" id="guideJumpPills">
+        <button type="button" class="filter-pill" data-target="guide-sec-chain">Chain</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-scoring">Scoring &amp; Lags</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-1">L1 Fed</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-2">L2 Repo</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-3">L3 Money</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-4">L4 Global</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-5">L5 Stress</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-overview">Overview</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-playbook">Playbook</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-cadence">Cadence</button>
+      </div>
+      <div class="guide-search-wrap">
+        <input type="search" class="search-input" id="guideSearch" placeholder="Search SOFR, MOVE, TGA...">
+        <span class="guide-match-count" id="guideMatchCount"></span>
+      </div>
+    </div>
+    <div class="guide-body" id="guideBody">
+      <div class="guide-content" id="guideContent"><h1 id="guide-market-liquidity-monitor-user-guide">Market Liquidity Monitor — User Guide</h1>
+<p>A practical reference explaining every metric, formula, publication lag, threshold, and workflow used in the <strong>Market Liquidity Monitor</strong> (<a href="https://msmwong.github.io/market-liquidity-dashboard/" target="_blank" rel="noopener">live dashboard</a> · <a href="https://github.com/msmwong/market-liquidity-dashboard" target="_blank" rel="noopener">GitHub repository</a>).</p>
+<div class="guide-alert alert-note"><div class="guide-alert-title">NOTE</div><div class="guide-alert-body">All data comes from <strong>100% keyless public sources</strong> refreshed automatically <strong>Tue–Sat at 08:00 HKT</strong> (plus a <strong>Monday 08:00 HKT</strong> refresh with the weekly email briefing). Every number in the guide matches the exact calculation implemented in <code>update_dashboard.py</code>.</div></div>
+<hr class="guide-hr">
+<h2 id="guide-sec-chain">1. The 5-Layer Liquidity Transmission Chain</h2>
+<p>Market liquidity cannot be summarized by a single number such as M2. Institutional desks separate <strong>quantity</strong> of liquidity (how much central bank and private money exists) from <strong>price and friction</strong> (how expensive or congested it is to fund collateral and transact without moving prices). The dashboard organizes <strong>22 scored indicators</strong> plus supplemental series into five linked layers:</p>
+<div class="guide-chain" role="img" aria-label="5-Layer Liquidity Transmission Chain"><div class="guide-chain-node n-fed"><span class="gc-k">Layer 1 · 25%</span><span class="gc-t">Fed Balance Sheet &amp; Reserves</span></div><div class="guide-chain-arrow">&rarr;</div><div class="guide-chain-node n-repo"><span class="gc-k">Layer 2 · 20%</span><span class="gc-t">Repo &amp; Money-Market Plumbing</span></div><div class="guide-chain-arrow">&rarr;</div><div class="guide-chain-branch"><div class="guide-chain-node n-money"><span class="gc-k">Layer 3 · 15%</span><span class="gc-t">Broad Money, Credit &amp; MMFs</span></div><div class="guide-chain-node n-global"><span class="gc-k">Layer 4 · 20%</span><span class="gc-t">Global CBs, G5 M2 &amp; USD</span></div></div><div class="guide-chain-arrow">&rarr;</div><div class="guide-chain-node n-stress"><span class="gc-k">Layer 5 · 20%</span><span class="gc-t">Collateral Vol, Stress &amp; Depth</span></div><div class="guide-chain-arrow">&rarr;</div><div class="guide-chain-node n-risk"><span class="gc-k">Outcome</span><span class="gc-t">Risk Assets (SPX, GLD, BTC)</span></div></div>
+<ul><li><strong>Quantity layers (Layers 1, 3, and 4):</strong> Track high-powered central bank reserves, Treasury/RRP drains, commercial-bank deposit/loan creation, global G5 broad money, and offshore USD supply.</li><li><strong>Price / friction layers (Layers 2 and 5):</strong> Track secured funding spreads (<code>SOFR − IORB</code>), intraday tail stress, dealer balance-sheet congestion, bond volatility (<code>MOVE</code> haircuts), systemic stress (<code>OFR FSI</code>, <code>NFCI</code>), credit spreads (<code>OAS</code>), and secondary-market ETF depth (<code>Amihud</code>).</li></ul>
+<hr class="guide-hr">
+<h2 id="guide-sec-scoring">2. Composite Scoring, Regimes &amp; Zero-Look-Ahead Rules</h2>
+<h3 id="guide-causal-z-score-normalization-0-100">Causal Z-Score Normalization (0–100)</h3>
+<p>To prevent hindsight bias ("look-ahead"), every indicator is scored strictly using data available <em>as of that week</em>, aligned to a Friday-ending historical spine starting <code>2008-01-04</code>. For each indicator observation <span class="guide-inline-math"><i>x<sub>t</sub></i></span> over a trailing <strong>5-year rolling window</strong> (<span class="guide-inline-math"><i>W</i> = 260</span> weeks; minimum <code>78</code> observations, or <code>52</code> observations for shorter-history SOFR, Primary Dealer, and Amihud series):</p>
+<div class="guide-math"><i>z<sub>t</sub></i> = clip( <i>s</i> &middot; <span class="math-frac"><span class="math-num"><i>x<sub>t</sub></i> &minus; &mu;<sub>[<i>t</i>&minus;<i>W</i>+1,&thinsp;<i>t</i>]</sub></span><span class="math-den">&sigma;<sub>[<i>t</i>&minus;<i>W</i>+1,&thinsp;<i>t</i>]</sub></span></span>, &minus;3.0, +3.0 )</div>
+<div class="guide-math">Score<sub><i>t</i></sub> = 50 + <span class="math-frac"><span class="math-num">50</span><span class="math-den">3</span></span>&thinsp;<i>z<sub>t</sub></i> &nbsp;&isin; [0, 100]</div>
+<ul><li><strong>Orientation sign (<span class="guide-inline-math"><i>s</i></span>):</strong> <span class="guide-inline-math"><i>s</i> = +1</span> when higher values mean <em>easier / more abundant</em> liquidity (e.g., Fed Net Liquidity growth, Bank Reserves <code>% GDP</code>, M2 growth). <span class="guide-inline-math"><i>s</i> = &minus;1</span> (inverted) when higher values mean <em>tighter / more stressed</em> liquidity (e.g., <code>SOFR − IORB</code>, <code>MOVE</code>, <code>OFR FSI</code>, <code>SLOOS</code>, <code>HY OAS</code>, Broad USD strength).</li><li><strong>Trailing 5Y baseline:</strong> A score of <code>50</code> (<code>z = 0.0σ</code>) equals the indicator's 5-year rolling average. Because the baseline rolls forward, scores stay comparable across post-2020 ample-reserve and higher-rate regimes — though keep in mind a "tight" Z-score can still reflect a mild absolute level if the prior 5 years were unusually loose.</li></ul>
+<h3 id="guide-pillar-weights-composite-aggregation">Pillar Weights &amp; Composite Aggregation</h3>
+<p>Each pillar averages its available indicator scores equally; the Composite Liquidity Score combines the five pillars with fixed, non-overfit weights (calculated whenever at least <code>45%</code> of total weight is available):</p>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="text-align:left">Pillar</th><th style="text-align:right">Weight</th><th style="text-align:left">Scored Indicators Inside Pillar</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. Fed Balance Sheet &amp; Reserves</strong></td><td style="text-align:right"><strong>25%</strong></td><td style="text-align:left">Equal average of 5: Net Liquidity <code>13W %</code>, Net Liquidity <code>YoY %</code>, Reserves <code>% GDP</code>, Fed Backstops (inv.), <code>TGA + ON RRP</code> <code>13W</code> Drain (inv.)</td></tr><tr><td style="text-align:left"><strong>2. Repo &amp; Funding Plumbing</strong></td><td style="text-align:right"><strong>20%</strong></td><td style="text-align:left">Equal average of 5: <code>SOFR − IORB</code> 5D MA (inv.), <code>SOFR 99th − 1st</code> 5D MA (inv.), <code>SOFR − TGCR</code> 5D MA (inv.), <code>3M Fin CP − T-Bill</code> (inv.), PD UST Fails (inv.)</td></tr><tr><td style="text-align:left"><strong>3. Broad Money &amp; Bank Credit</strong></td><td style="text-align:right"><strong>15%</strong></td><td style="text-align:left">Equal average of 4: US M2 <code>YoY %</code>, Commercial Bank Credit <code>YoY %</code>, C&amp;I Loans <code>YoY %</code>, Fed SLOOS Tightening (inv.)</td></tr><tr><td style="text-align:left"><strong>4. Global Liquidity &amp; G5 M2</strong></td><td style="text-align:right"><strong>20%</strong></td><td style="text-align:left">Equal average of 3: G3 CB Assets <code>YoY %</code> (USD), Global G5 Broad Money <code>YoY %</code> (USD), Broad USD <code>6M %</code> (inv.)</td></tr><tr><td style="text-align:left"><strong>5. Collateral, Stress &amp; Depth</strong></td><td style="text-align:right"><strong>20%</strong></td><td style="text-align:left">Equal average of 5 sub-slots: <code>MOVE</code> (inv.), <code>OFR FSI</code> (inv.), <strong>mean(<code>NFCI</code>, <code>STLFSI4</code>)</strong> (inv.), <code>HY OAS</code> (inv.), Composite ETF Amihud Z (inv.)</td></tr></tbody></table></div>
+<div class="guide-alert alert-important"><div class="guide-alert-title">IMPORTANT</div><div class="guide-alert-body">Inside <strong>Pillar 5</strong>, Chicago Fed <code>NFCI</code> and St. Louis Fed <code>STLFSI4</code> are averaged together into <strong>one financial-conditions sub-slot</strong> before averaging with <code>MOVE</code>, <code>OFR FSI</code>, <code>HY OAS</code>, and <code>ETF Amihud</code>. That prevents two similar US financial-conditions indices from double-counting inside the stress pillar.</div></div>
+<h3 id="guide-regime-signal-impulse-classifications">Regime, Signal &amp; Impulse Classifications</h3>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="text-align:right">Composite / Pillar Score</th><th style="text-align:left">Regime Label</th><th style="text-align:left">Reading</th></tr></thead><tbody><tr><td style="text-align:right"><strong>80–100</strong></td><td style="text-align:left"><code>ABUNDANT / EASING</code></td><td style="text-align:left">Broadly flush reserves, loose funding, expanding money/credit</td></tr><tr><td style="text-align:right"><strong>60–79</strong></td><td style="text-align:left"><code>AMPLE / SUPPORTIVE</code></td><td style="text-align:left">Healthy cushions and constructive risk-asset liquidity backdrop</td></tr><tr><td style="text-align:right"><strong>40–59</strong></td><td style="text-align:left"><code>NEUTRAL / WATCH</code></td><td style="text-align:left">Mixed signals; watch repo spreads, reserves, and USD direction</td></tr><tr><td style="text-align:right"><strong>20–39</strong></td><td style="text-align:left"><code>TIGHTENING / FRAGILE</code></td><td style="text-align:left">Thin buffers or rising funding/collateral friction</td></tr><tr><td style="text-align:right"><strong>0–19</strong></td><td style="text-align:left"><code>SCARCE / ACUTE STRESS</code></td><td style="text-align:left">Systemic liquidity crunch or severe funding/market dysfunction</td></tr></tbody></table></div>
+<ul><li><strong>Individual Indicator Signal Badges (Scorecard):</strong> <code>≥ 70</code> <code>EASING / AMPLE</code> · <code>52–69</code> <code>SUPPORTIVE</code> · <code>40–51</code> <code>NEUTRAL</code> · <code>25–39</code> <code>TIGHTENING</code> · <code>&lt; 25</code> <code>STRESSED</code>.</li><li><strong>13-Week Liquidity Impulse (<code>Overall_t − Overall_{t−13w}</code>):</strong> <code>≥ +4.0 pts</code> = <strong>Expanding</strong> · <code>≤ −4.0 pts</code> = <strong>Draining</strong> · between <code>−4.0</code> and <code>+4.0 pts</code> = <strong>Stable</strong>.</li></ul>
+<h3 id="guide-publication-lag-enforcement-zero-look-ahead">Publication-Lag Enforcement (Zero Look-Ahead)</h3>
+<p>Every series is shifted forward by a conservative calendar-day lag (<code>CausalSeries(..., lag_days=N)</code>) before aligning to weekly Friday dates:</p>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="text-align:right">Lag</th><th style="text-align:left">Feeds / Series</th><th style="text-align:left">Rationale</th></tr></thead><tbody><tr><td style="text-align:right"><strong><code>+0d</code></strong></td><td style="text-align:left"><code>MOVE</code>, <code>VIX</code>, <code>VIX3M</code>, <code>DXY</code>, <code>SPX</code>, <code>GLD</code>, <code>BTC</code>, <code>SPY</code>, <code>TLT</code>, <code>HYG</code>, NY Fed <code>SOFR</code>/<code>EFFR</code>/<code>TGCR</code>/<code>BGCR</code>/<code>SRF</code>/<code>ON RRP</code>, <code>IORB</code>/<code>IOER</code>, <code>T10Y2Y</code>, DefiLlama Stablecoins</td><td style="text-align:left">Daily/real-time market prints and daily Desk operations</td></tr><tr><td style="text-align:right"><strong><code>+1d</code></strong></td><td style="text-align:left">Fed H.4.1 (<code>WALCL</code>, <code>WRESBAL</code>, <code>WTREGEN</code>, <code>TREAST</code>, <code>WSHOMCB</code>, <code>WORAL</code>, <code>WLCFLPCL</code>, <code>SWPT</code>), Treasury DTS daily <code>TGA</code>, <code>OFR FSI</code>, FRED CP/T-Bill/FX/Broad USD/OAS</td><td style="text-align:left">Wednesday H.4.1 released Thursday 16:30 ET; daily macro prints published T+1</td></tr><tr><td style="text-align:right"><strong><code>+5d</code></strong></td><td style="text-align:left"><code>ECBASSETSW</code>, BoE Reserves (<code>RPWB55A</code>), <code>NFCI</code>/<code>ANFCI</code> &amp; subindices, <code>STLFSI4</code></td><td style="text-align:left">Weekly central bank &amp; regional Fed release lag</td></tr><tr><td style="text-align:right"><strong><code>+8–9d</code></strong></td><td style="text-align:left">Retail MMF (<code>WRMFNS</code>), NY Fed Primary Dealer stats (<code>PDPOSGST-TOT</code>, <code>PDFTD-USTET</code>, <code>PDSORA-UTSETTOT</code>), H.8 Bank Credit &amp; Deposits (<code>TOTBKCR</code>, <code>DPSACBW027SBOG</code>)</td><td style="text-align:left">Weekly survey / H.8 release schedule (following Thursday/Friday)</td></tr><tr><td style="text-align:right"><strong><code>+15d</code></strong></td><td style="text-align:left">BoJ Total Assets (<code>JPNASSETS</code>), China PBOC M2 &amp; M1</td><td style="text-align:left">Mid-month publication lag</td></tr><tr><td style="text-align:right"><strong><code>+25–30d</code></strong></td><td style="text-align:left">US M2 (<code>M2SL</code>), C&amp;I Loans (<code>BUSLOANS</code>), BoJ M2 (<code>MD02</code>), ECB M3 (<code>BSI</code>), BoE M4 (<code>LPMAUYN</code>)</td><td style="text-align:left">Monthly monetary-aggregate reporting lag</td></tr><tr><td style="text-align:right"><strong><code>+35–45d</code></strong></td><td style="text-align:left">Nominal GDP (<code>GDP</code>), <code>M2V</code>, Fed SLOOS (<code>DRTSCILM</code>), OFR MMF holdings (<code>+35d</code>), Flow of Funds Total MMF (<code>MMMFFAQ027S</code>, <code>+45d</code>)</td><td style="text-align:left">Quarterly national accounts, bank survey, and SEC N-MFP filing lags</td></tr></tbody></table></div>
+<hr class="guide-hr">
+<h2 id="guide-sec-layers">3. Layer-by-Layer Metric Reference</h2>
+<h3 id="guide-sec-layer-1">Layer 1 · Fed Balance Sheet, Net Liquidity &amp; Reserves (<code>25%</code>)</h3>
+<p>Measures the raw <strong>quantity of high-powered USD base liquidity</strong> supplied by the Federal Reserve after accounting for cash locked up at the Treasury and Money Market Funds' reverse-repo facility.</p>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="text-align:left">Scored Indicator</th><th style="text-align:left">Source / Series</th><th style="text-align:left">Formula</th><th style="text-align:left">Orientation</th><th style="text-align:left">What It Measures &amp; Key Thresholds</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Fed Net Liquidity (<code>13W %</code>)</strong></td><td style="text-align:left">FRED <code>WALCL</code>, <code>RRPONTSYD</code>, Treasury DTS <code>TGA</code></td><td style="text-align:left"><code>%Δ_13w(WALCL − TGA − ON RRP)</code></td><td style="text-align:left">Higher = easier</td><td style="text-align:left">Quarterly momentum of spendable Fed liquidity. Persistent negative prints drain reserve growth; positive prints support risk assets.</td></tr><tr><td style="text-align:left"><strong>Fed Net Liquidity (<code>YoY %</code>)</strong></td><td style="text-align:left">Same as above</td><td style="text-align:left"><code>%Δ_52w(WALCL − TGA − ON RRP)</code></td><td style="text-align:left">Higher = easier</td><td style="text-align:left">Annual high-powered liquidity trend; filters out short-term tax-date noise.</td></tr><tr><td style="text-align:left"><strong>Bank Reserves (<code>% Nominal GDP</code>)</strong></td><td style="text-align:left">FRED <code>WRESBAL</code> ÷ <code>GDP</code></td><td style="text-align:left"><code>(WRESBAL / GDP) × 100</code></td><td style="text-align:left">Higher = easier</td><td style="text-align:left">Key ample-reserves yardstick: <strong><code>≥ 10%</code> Ample</strong>, <strong><code>8–10%</code> Watch</strong>, <strong><code>&lt; 8%</code> Scarce</strong> (chart lines mark <code>10%</code> and <code>8%</code>). <em>(Note: the top KPI pill currently marks <code>&lt; 9%</code> as <code>SCARCE</code>.)</em></td></tr><tr><td style="text-align:left"><strong>Fed Backstops (<code>SRF + DW + Swaps</code>)</strong></td><td style="text-align:left">NY Fed Repo/SRF + FRED <code>WORAL</code>, <code>WLCFLPCL</code>, <code>SWPT</code></td><td style="text-align:left"><code>max(SRF, WORAL) + DW + Swaps</code> (<code>$B</code>)</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Non-market emergency cash borrowed from the Fed. Calm baseline is <code>&lt; $10–15B</code>; sudden jumps signal acute funding pressure.</td></tr><tr><td style="text-align:left"><strong><code>TGA + ON RRP</code> <code>13W</code> Drain</strong></td><td style="text-align:left">Treasury DTS <code>TGA</code> + FRED <code>RRPONTSYD</code></td><td style="text-align:left"><code>Δ_13w(TGA + ON RRP)</code> (<code>$B</code>)</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Positive values mean cash was <em>pulled out</em> of private banks into Fed liability buckets; negative values inject cash back into banks.</td></tr></tbody></table></div>
+<p><strong>Supplemental Series on the Fed Tab:</strong></p>
+<ul><li><strong><code>WALCL</code> (Total Assets, <code>$T</code>):</strong> Headline size of the Fed balance sheet (expanded by QE/RMP, reduced by QT).</li><li><strong>Daily <code>TGA</code> (Treasury General Account, <code>$B</code>):</strong> The U.S. Treasury's checking account at the Fed (sourced from the Daily Treasury Statement). Tax receipts (April, June, September, December) and net debt issuance push <code>TGA</code> <em>up</em> (draining bank reserves); government spending pushes <code>TGA</code> <em>down</em> (injecting reserves).</li><li><strong><code>ON RRP</code> Facility (<code>$B</code>):</strong> Cash parked overnight at the Fed by eligible Money Market Funds. Falling <code>ON RRP</code> balances release cash into the financial system; once depleted, the buffer disappears.</li><li><strong>SOMA Portfolio Composition (<code>$T</code>):</strong> Breaks down Fed holdings into <strong>T-Bills</strong>, <strong>Notes/Bonds/TIPS/FRN</strong>, <strong>MBS/CMBS</strong>, and <strong>Agencies</strong> (NY Fed SOMA API). Useful to monitor QT runoff vs. Reserve Management Purchases (RMPs) in T-bills.</li><li><strong><code>13W QT / RMP Pace ($B/mo)</code>:</strong> Tooltip metric showing <code>Δ_13w(WALCL) / 3</code>. Negative = net balance-sheet contraction (QT); positive = expansion (QE / T-bill RMPs).</li></ul>
+<div class="guide-alert alert-important"><div class="guide-alert-title">IMPORTANT</div><div class="guide-alert-body"><strong>Why <code>ON RRP</code> Depletion Matters:</strong> Between 2021 and 2024, <code>TGA</code> rebuilds were mostly absorbed by MMFs pulling cash out of <code>ON RRP</code>, leaving bank reserves insulated. When <code>ON RRP</code> sits near zero (e.g., <code>~$0.7B</code> at end-Dec 2026), every dollar added to <code>TGA</code> comes <strong>directly out of bank reserves</strong> — as seen when <code>TGA</code> rose from <code>~$877B</code> to <code>~$948B</code> and Fed Net Liquidity dropped <code>~$71B</code> from <code>$5.88T</code> to <code>$5.81T</code> in late December 2026.</div></div>
+<hr class="guide-hr">
+<h3 id="guide-sec-layer-2">Layer 2 · Repo &amp; Money-Market Plumbing (<code>20%</code>)</h3>
+<p>Measures the <strong>price and friction of overnight wholesale USD funding</strong>. Because money-market rates react instantly to localized cash scarcity, plumbing stress typically surfaces <em>before</em> aggregate reserve totals look alarming.</p>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="text-align:left">Scored Indicator</th><th style="text-align:left">Source / Series</th><th style="text-align:left">Formula</th><th style="text-align:left">Orientation</th><th style="text-align:left">What It Measures &amp; Key Thresholds</th></tr></thead><tbody><tr><td style="text-align:left"><strong><code>SOFR − IORB</code> Spread (<code>5D MA</code>)</strong></td><td style="text-align:left">NY Fed <code>SOFR</code> − FRED <code>IORB</code>/<code>IOER</code></td><td style="text-align:left"><code>5D MA((SOFR − IORB) × 100)</code> (bps)</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Primary barometer of reserve scarcity. Negative/zero = abundant cash. Sustained <strong><code>+5 to +10+ bps</code></strong> outside quarter-end indicates tight dealer/bank cash.</td></tr><tr><td style="text-align:left"><strong><code>SOFR 99th − 1st Pct</code> (<code>5D MA</code>)</strong></td><td style="text-align:left">NY Fed <code>SOFR</code> percentiles</td><td style="text-align:left"><code>5D MA((p99 − p1) × 100)</code> (bps)</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Intraday tail dispersion across Treasury repo transactions. Normal: <code>10–15 bps</code>. Spikes <code>&gt; 25–30 bps</code> flag fragmented funding distribution.</td></tr><tr><td style="text-align:left"><strong><code>SOFR − TGCR</code> Spread (<code>5D MA</code>)</strong></td><td style="text-align:left">NY Fed <code>SOFR</code> − <code>TGCR</code></td><td style="text-align:left"><code>5D MA((SOFR − TGCR) × 100)</code> (bps)</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Spread between broad repo (incl. cleared bilateral FICC DVP) and tri-party general collateral. Widening signals dealer intermediation congestion.</td></tr><tr><td style="text-align:left"><strong><code>3M Fin CP − 3M T-Bill</code></strong></td><td style="text-align:left">FRED <code>DCPF3M</code> − <code>DTB3</code></td><td style="text-align:left"><code>(DCPF3M − DTB3) × 100</code> (bps)</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Post-LIBOR proxy for short-term bank funding stress (unsecured financial paper vs. risk-free bill). Calm: <code>&lt; 15–20 bps</code> (can go slightly negative in rich collateral periods); stress: <code>&gt; 40–50 bps</code>.</td></tr><tr><td style="text-align:left"><strong>PD Treasury Fails-to-Deliver</strong></td><td style="text-align:left">NY Fed <code>PDFTD-USTET</code></td><td style="text-align:left">Value in <code>$B</code></td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Dollar value of U.S. Treasury trades that failed to settle on time. Rising fails signal collateral scarcity or operational/balance-sheet bottlenecks.</td></tr></tbody></table></div>
+<p><strong>Supplemental Series on the Repo Tab:</strong></p>
+<ul><li><strong>Daily <code>SOFR − EFFR</code> &amp; <code>SOFR 99th − IORB</code> (bps):</strong> Compares secured repo (<code>SOFR</code>) to unsecured interbank Fed Funds (<code>EFFR</code>, anchored by FHLB lending) and tracks the costliest 1% of overnight trades relative to <code>IORB</code>.</li><li><strong>Daily <code>SOFR</code> Volume (<code>$T</code>):</strong> Total Treasury-collateralized overnight borrowing volume underpinning <code>SOFR</code> (often <code>~$3T+</code>).</li><li><strong>OFR Cleared Repo Venues (<code>Spread to IORB</code> / <code>Volume $T</code> toggle):</strong> Splits repo across <strong>FICC DVP</strong> (centrally cleared bilateral, specific-collateral/specials), <strong>FICC GCF</strong> (interdealer blind general collateral), and <strong>Tri-Party</strong> (excluding Fed operations). Persistent widening in <code>DVP</code> or <code>GCF</code> vs. <code>Tri-Party</code> flags levered-fund / dealer balance-sheet demand.</li><li><strong>Primary Dealer Net UST Position (<code>PDPOSGST-TOT</code>, <code>$B</code>) &amp; Repo Financing (<code>PDSORA-UTSETTOT</code>, <code>$B</code>):</strong> Shows how much Treasury inventory dealers are absorbing on balance sheet and financing via repo. Record-high inventory narrows dealers' willingness to absorb auction supply or make markets during volatility shocks.</li><li><strong><code>3M Non-Fin CP − 3M T-Bill</code> (bps):</strong> Corporate (non-bank) short-term funding spread; confirms whether stress is bank-specific or broad-economy.</li></ul>
+<div class="guide-alert alert-tip"><div class="guide-alert-title">TIP</div><div class="guide-alert-body"><strong>Calendar Noise vs. Structural Scarcity:</strong> One- or two-day spikes in <code>SOFR 99th − IORB</code> on <strong>month-ends, quarter-ends (Mar/Jun/Sep/Dec), and corporate tax dates (15th of Jan/Apr/Jun/Sep)</strong> are normal window-dressing effects. Worry when <code>SOFR − IORB</code> stays <strong>persistently positive on regular mid-month days</strong> <em>or</em> when Standing Repo Facility (<code>SRF</code>) take-up rises alongside fails.</div></div>
+<hr class="guide-hr">
+<h3 id="guide-sec-layer-3">Layer 3 · Broad Money, Bank Credit &amp; Money Market Funds (<code>15%</code>)</h3>
+<p>Captures <strong>endogenous private-sector liquidity</strong> — how rapidly commercial banks create deposits and extend credit to households and businesses, plus the size of cash-investor pools sitting in Money Market Funds.</p>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="text-align:left">Scored Indicator</th><th style="text-align:left">Source / Series</th><th style="text-align:left">Formula</th><th style="text-align:left">Orientation</th><th style="text-align:left">What It Measures &amp; Key Thresholds</th></tr></thead><tbody><tr><td style="text-align:left"><strong>US M2 Money Supply (<code>YoY %</code>)</strong></td><td style="text-align:left">FRED <code>M2SL</code></td><td style="text-align:left"><code>%Δ_52w(M2SL)</code></td><td style="text-align:left">Higher = easier</td><td style="text-align:left">Broad domestic money (cash, checking/savings deposits, retail MMFs). Negative YoY is rare/contractionary; <code>4–7%</code> is historically normal expansion.</td></tr><tr><td style="text-align:left"><strong>Commercial Bank Credit (<code>YoY %</code>)</strong></td><td style="text-align:left">FRED H.8 <code>TOTBKCR</code></td><td style="text-align:left"><code>%Δ_52w(TOTBKCR)</code></td><td style="text-align:left">Higher = easier</td><td style="text-align:left">Total loans plus securities held on US commercial bank balance sheets. Tracks real-economy balance-sheet expansion.</td></tr><tr><td style="text-align:left"><strong>C&amp;I Loan Growth (<code>YoY %</code>)</strong></td><td style="text-align:left">FRED <code>BUSLOANS</code></td><td style="text-align:left"><code>%Δ_52w(BUSLOANS)</code></td><td style="text-align:left">Higher = easier</td><td style="text-align:left">Commercial &amp; Industrial corporate lending growth — direct gauge of business working-capital and credit availability.</td></tr><tr><td style="text-align:left"><strong>Fed SLOOS Tightening (C&amp;I)</strong></td><td style="text-align:left">FRED <code>DRTSCILM</code></td><td style="text-align:left">Net <code>%</code> tightening</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Quarterly Senior Loan Officer Opinion Survey. <strong><code>&gt; +20%</code></strong> signals tightening credit cycles; <strong>near <code>0%</code> or negative</strong> removes credit headwinds.</td></tr></tbody></table></div>
+<p><strong>Supplemental Series on the Money &amp; Credit Tab:</strong></p>
+<ul><li><strong><code>US M2 3M Annualized %</code> &amp; <code>M2 Velocity (M2V)</code>:</strong> Shows near-term money momentum (<code>3M ann.</code>) ahead of <code>YoY %</code>, alongside how quickly money circulates relative to nominal GDP (<code>M2V = GDP / M2</code>).</li><li><strong>Bank Deposits (<code>DPSACBW027SBOG</code>, <code>YoY %</code>):</strong> Tracks whether banks are retaining stable deposit funding to support credit creation.</li><li><strong>MMF Dry Powder (<code>OFR Allocation</code> / <code>Total &amp; Retail</code> toggle):</strong> Combines Flow of Funds total MMFs (<code>MMMFFAQ027S</code>), weekly retail MMFs (<code>WRMFNS</code>), and OFR monthly SEC N-MFP holdings broken into <strong>Treasuries</strong>, <strong>Private Repo</strong>, and <strong>Fed ON RRP</strong>. Shows how much of the <code>~$8.5T+</code> cash pool is funding T-bills and dealers vs. parked passively at the Fed.</li></ul>
+<div class="guide-alert alert-note"><div class="guide-alert-title">NOTE</div><div class="guide-alert-body"><strong>Why <code>SLOOS</code> Leads:</strong> Banks tighten lending standards <em>before</em> loan growth rolls over. Historically, turning points in inverted <code>SLOOS</code> lead <code>C&amp;I Loan Growth YoY %</code> by <strong>2 to 4 quarters</strong> — making it the primary forward-looking series in Layer 3.</div></div>
+<hr class="guide-hr">
+<h3 id="guide-sec-layer-4">Layer 4 · Global Central Banks, G5 Broad Money &amp; Offshore USD (<code>20%</code>)</h3>
+<p>Risk assets price off <strong>global, USD-translated liquidity</strong>, not US conditions alone. Layer 4 combines live balance sheets and monetary aggregates from the five largest economies using official direct APIs (avoiding discontinued FRED international M2/M3 feeds).</p>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="text-align:left">Scored Indicator</th><th style="text-align:left">Source / Series</th><th style="text-align:left">Formula</th><th style="text-align:left">Orientation</th><th style="text-align:left">What It Measures &amp; Key Thresholds</th></tr></thead><tbody><tr><td style="text-align:left"><strong>G3 CB Assets <code>YoY %</code> (USD)</strong></td><td style="text-align:left">FRED <code>WALCL</code> + <code>ECBASSETSW</code>×<code>DEXUSEU</code> + <code>JPNASSETS</code>÷<code>DEXJPUS</code></td><td style="text-align:left"><code>%Δ_52w(Fed + ECB + BoJ in USD)</code></td><td style="text-align:left">Higher = easier</td><td style="text-align:left">Combined USD value of the three largest DM central bank balance sheets. Captures global QE/QT impulse plus FX valuation effects.</td></tr><tr><td style="text-align:left"><strong>Global G5 M2/M3 <code>YoY %</code> (USD)</strong></td><td style="text-align:left">US M2 + China M2 (PBOC) + Eurozone M3 (ECB) + Japan M2 (BoJ) + UK M4 (BoE)</td><td style="text-align:left"><code>%Δ_52w(G5 total in USD)</code></td><td style="text-align:left">Higher = easier</td><td style="text-align:left">Broad global money stock (<code>~$109T</code> USD) available to chase financial assets and support global trade/growth.</td></tr><tr><td style="text-align:left"><strong>Broad USD <code>6M %</code> Change</strong></td><td style="text-align:left">FRED <code>DTWEXBGS</code></td><td style="text-align:left"><code>%Δ_26w(DTWEXBGS)</code></td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Trade-weighted dollar strength (proxy for the <strong>offshore Eurodollar financial channel</strong>). A surging USD raises real debt-service burdens for non-US borrowers and tightens global credit.</td></tr></tbody></table></div>
+<p><strong>Supplemental Series on the Global Tab:</strong></p>
+<ul><li><strong>G3/G4 Central Bank Balance Sheets (<code>USD</code> vs. <code>Constant-FX</code> toggle):</strong> Adds <strong>BoE Weekly Reserves (<code>RPWB55A</code>)</strong> alongside Fed, ECB, and BoJ. Toggling <strong><code>Constant-FX</code></strong> locks FX rates at <code>2020-01-03</code> so you can separate genuine local-currency tightening/easing (e.g., BoJ policy) from Yen/Euro depreciation effects.</li><li><strong>Global G5 Broad Money (<code>$T</code> USD, <code>YoY %</code>, <code>3M Ann. %</code>):</strong> Tracks total USD money stock alongside its shorter-term 3-month annualized impulse (often turns 1–2 quarters ahead of <code>YoY %</code>).</li><li><strong>Regional Contributions (<code>pp</code>) / <code>China M2 &amp; M1</code> toggle:</strong> Decomposes G5 <code>YoY %</code> into exact percentage-point contributions from China, US, Eurozone, Japan, and UK. China M1 vs. M2 spread tracks domestic Chinese credit <em>transmission</em> (rising M1 relative to M2 signals improving corporate cash velocity).</li><li><strong><code>DXY</code> Index &amp; USD Stablecoin Supply (DefiLlama, <code>$B</code> &amp; <code>YoY %</code>):</strong> Pairs the headline FX dollar index with 24/7 digital-dollar circulating supply (<code>peggedUSD</code> market cap) as a high-frequency marginal risk-liquidity barometer.</li></ul>
+<div class="guide-alert alert-tip"><div class="guide-alert-title">TIP</div><div class="guide-alert-body"><strong>USD vs. Constant-FX:</strong> In 2022–2026, a weaker Yen and Euro made USD-translated G3 balance sheets look sharply tighter than local-currency policy alone. Always click <strong><code>Constant-FX</code></strong> when you want to see <em>what central banks actually did</em>, and <strong><code>USD</code></strong> when you want to measure <em>global dollar-denominated liquidity pressure on assets</em>.</div></div>
+<hr class="guide-hr">
+<h3 id="guide-sec-layer-5">Layer 5 · Collateral Multiplier, Systemic Stress &amp; Market Depth (<code>20%</code>)</h3>
+<p>Measures whether <strong>collateral velocity and secondary-market depth</strong> allow financial intermediaries to turn base money into tradable liquidity. When bond volatility surges, lenders demand larger repo haircuts and dealer VaR limits shrink — cutting effective liquidity even without central bank tightening.</p>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="text-align:left">Scored Indicator</th><th style="text-align:left">Source / Series</th><th style="text-align:left">Formula</th><th style="text-align:left">Orientation</th><th style="text-align:left">What It Measures &amp; Key Thresholds</th></tr></thead><tbody><tr><td style="text-align:left"><strong><code>MOVE</code> Treasury Volatility</strong></td><td style="text-align:left">Yahoo <code>^MOVE</code></td><td style="text-align:left">Daily index close</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Implied volatility on 1M US Treasury options — the <strong>"collateral multiplier"</strong>. <code>&lt; 90</code> benign; <code>100–120</code> elevated haircuts; <code>&gt; 120–140</code> severe Treasury/repo stress.</td></tr><tr><td style="text-align:left"><strong>OFR Financial Stress Index</strong></td><td style="text-align:left">OFR <code>fsi.csv</code></td><td style="text-align:left">33-variable composite</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Global daily stress relative to long-run average (<code>0</code> = normal). <strong><code>&lt; 0</code></strong> loose/benign; <strong><code>&gt; 0</code></strong> above-average stress; <strong><code>&gt; +3 to +5</code></strong> systemic episode.</td></tr><tr><td style="text-align:left"><strong>Chicago Fed <code>NFCI</code> (+ <code>STLFSI4</code>)</strong></td><td style="text-align:left">FRED <code>NFCI</code> + <code>STLFSI4</code></td><td style="text-align:left">Blended sub-slot inside Pillar 5</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Broad US financial conditions (<code>105</code> variables in <code>NFCI</code>, <code>18</code> in <code>STLFSI4</code>). <strong><code>0</code> = historical average</strong>; negative = looser than average; positive = tighter.</td></tr><tr><td style="text-align:left"><strong>US High Yield <code>OAS</code></strong></td><td style="text-align:left">FRED <code>BAMLH0A0HYM2</code></td><td style="text-align:left">Option-adjusted spread (<code>%</code>)</td><td style="text-align:left">Lower = easier (inv.)</td><td style="text-align:left">Credit-risk liquidity premium paid by sub-investment-grade borrowers over Treasuries. Note: trailing 5Y Z-score flags widening <em>relative to recent history</em> even at moderate nominal spreads (<code>~3.5%</code>).</td></tr><tr><td style="text-align:left"><strong>ETF Amihud Illiquidity (Z)</strong></td><td style="text-align:left">Yahoo <code>SPY</code>, <code>TLT</code>, <code>HYG</code></td><td style="text-align:left">Mean causal Z of 20D Amihud across 3 ETFs</td><td style="text-align:left">Lower raw = easier (score higher = better)</td><td style="text-align:left">Price impact per dollar traded (`(</td><td style="text-align:left">R_t</td><td style="text-align:left">/ (C_t × V_t)) × 10^11`). Higher raw Amihud = thinner order books and worse execution depth.</td></tr></tbody></table></div>
+<p><strong>Supplemental Series on the Stress &amp; Depth Tab:</strong></p>
+<ul><li><strong><code>VIX</code> &amp; <code>VIX / VIX3M</code> Term Structure:</strong> Compares 30-day (<code>VIX</code>) vs. 3-month (<code>VIX3M</code>) implied equity volatility. Normal markets trade in <strong>contango (<code>&lt; 1.0</code>)</strong>; <strong>inversion (<code>&gt; 1.0</code>)</strong> marks acute near-term hedging demand and forced de-risking.</li><li><strong>OFR FSI Decomposition (<code>By Category (5)</code> / <code>By Region (3)</code> toggle):</strong> Breaks <code>OFR FSI</code> into <strong>Credit</strong>, <strong>Funding</strong>, <strong>Volatility</strong>, <strong>Safe Assets</strong>, and <strong>Equity Valuation</strong>, or regionally into <strong>US</strong>, <strong>Other Advanced</strong>, and <strong>Emerging Markets</strong> — pinpointing <em>where</em> stress is actually originating.</li><li><strong><code>ANFCI</code> &amp; <code>NFCI Subindices</code> toggle:</strong> Adjusted <code>NFCI</code> removes business-cycle macro noise to isolate pure financial conditions; the <strong>Leverage</strong>, <strong>Credit</strong>, and <strong>Risk</strong> subindices show whether tightening comes from balance-sheet leverage or risk pricing.</li><li><strong><code>IG OAS</code>, <code>CCC OAS</code> &amp; <code>20D Dollar Volume ($B)</code> toggle:</strong> Tracks lower-tier corporate distress (<code>CCC</code>) alongside investment-grade spreads (<code>IG</code>), and switches the depth chart from Amihud illiquidity to raw 20D average daily dollar turnover in <code>SPY</code>, <code>TLT</code>, and <code>HYG</code>.</li></ul>
+<div class="guide-alert alert-important"><div class="guide-alert-title">IMPORTANT</div><div class="guide-alert-body"><strong>Interpreting a "Tight" <code>HY OAS</code> Score:</strong> If <code>HY OAS</code> sits around <code>3.5%</code> — historically low versus multi-decade recessions — it can still display a <code>TIGHTENING</code> badge if the trailing 5-year average was tighter (e.g., <code>~3.1%</code>). Check both the <strong>Z-score</strong> (recent momentum) and the <strong>nominal level</strong> on the chart before calling credit stressed.</div></div>
+<hr class="guide-hr">
+<h2 id="guide-sec-overview">4. Using the Overview Tab Tools</h2>
+<ol><li><strong>Top KPI Strip &amp; 5-Pillar Mini-Cards:</strong> Give a 5-second health check. Click any pillar card (<code>Fed Balance Sheet</code>, <code>Repo &amp; Plumbing</code>, etc.) to jump straight to that layer's charts.</li><li><strong>Key Observations:</strong> Auto-generated on every refresh (<code>build_key_observations()</code>). Summarizes the composite regime, <strong>breadth counts</strong> (Supportive / Neutral / Tight), <strong>Top Tailwinds</strong>, <strong>Key Drags</strong>, 6 cross-layer narrative cards, and concrete downside/upside <strong>Regime-Shift Triggers</strong>. Pillar chips jump straight to their tabs; <code>Watchpoints</code> scrolls to the Scorecard.</li><li><strong>Liquidity vs. Risk Assets Overlay:</strong> Pairs a selectable liquidity driver (<code>Global G5 M2</code>, <code>Fed Net Liquidity</code>, or <code>Composite Score</code>) against <code>S&amp;P 500</code>, <code>Gold (GLD)</code>, or <code>Bitcoin (BTC-USD)</code> with a <strong>Lead Shift toggle (<code>0W / +8W / +10W / +12W</code>)</strong> and live Pearson <code>r</code> correlation over the selected timeframe.<ul class="guide-sublist"><li><em>Statistical caveat:</em> Pearson <code>r</code> between two upward-trending <strong>levels</strong> (e.g., Global M2 <code>$T</code> vs. <code>S&amp;P 500</code>) naturally runs high (<code>0.85–0.97</code>) because both grow over time. Use the overlay visually for <strong>turning points and divergences</strong>, and switch to <code>1Y</code> / <code>3Y</code> or compare against <code>Composite Score</code> to inspect cyclical sensitivity.</li></ul></li><li><strong>Unified 22-Indicator Scorecard:</strong> Filter by pillar pills (<code>All</code>, <code>Fed</code>, <code>Repo</code>, <code>Money &amp; Credit</code>, <code>Global</code>, <code>Stress &amp; Depth</code>) or live text search to inspect exact <code>As Of</code> dates, <code>1M Δ</code>, <code>3M Δ</code>, trailing 5Y Z-scores, <code>0–100</code> scores, and signal badges.</li></ol>
+<hr class="guide-hr">
+<h2 id="guide-sec-playbook">5. Cross-Layer Diagnostic Playbook</h2>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="text-align:left">Scenario Observed</th><th style="text-align:left">Typical Meaning</th><th style="text-align:left">What to Check Next</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Layer 2 (<code>SOFR − IORB</code>) tightens while Layer 5 (<code>VIX</code>/<code>OAS</code>) stays calm</strong></td><td style="text-align:left">Reserve distribution friction, heavy Treasury settlement, or quarter-end dealer balance-sheet cap</td><td style="text-align:left">Check if spike persists past turn date, whether <code>SRF</code> / Discount Window usage rises, and <code>TGA</code> cash balance direction</td></tr><tr><td style="text-align:left"><strong>Layer 3 (<code>M2</code>/<code>C&amp;I</code>) strong while Layer 4 (<code>Broad USD</code> / <code>G3 CB</code>) tightens</strong></td><td style="text-align:left">Domestic US credit cycle resilient, but offshore Eurodollar &amp; EM liquidity facing FX headwinds</td><td style="text-align:left">Compare <code>G5 M2</code> <strong>USD vs. Constant-FX</strong> and track China <code>M1 / M2</code> impulse</td></tr><tr><td style="text-align:left"><strong><code>MOVE</code> spikes <code>&gt; 110</code> without Fed tightening or <code>HY OAS</code> blowout</strong></td><td style="text-align:left">Fiscal/duration supply shock or rate-path uncertainty compressing dealer VaR and collateral multiplier</td><td style="text-align:left">Watch <code>OFR FSI</code> Funding &amp; Volatility sub-components, <code>TLT</code> Amihud illiquidity, and PD net UST inventory</td></tr><tr><td style="text-align:left"><strong>All 5 layers drop toward <code>&lt; 40</code> (<code>Tightening / Fragile</code>) with <code>13W</code> impulse <code>≤ −4</code></strong></td><td style="text-align:left">Synchronized liquidity contraction across base reserves, funding, credit, global money, and market depth</td><td style="text-align:left">Monitor <code>VIX / VIX3M &gt; 1.0</code>, <code>OFR FSI &gt; 0</code>, <code>SLOOS</code> tightening, and central bank backstop interventions (<code>SRF</code>, swaps, RMPs)</td></tr></tbody></table></div>
+<hr class="guide-hr">
+<h2 id="guide-sec-cadence">6. Update Cadence &amp; Refresh Options</h2>
+<ul><li><strong>Automated GitHub Actions Schedule (<code>update.yml</code>):</strong><ul class="guide-sublist"><li><strong>Tue–Sat <code>08:00 AM HKT</code> (<code>00:00 UTC</code>):</strong> Daily refresh across all 20 public feeds → commit to <code>main</code> → GitHub Pages deploy.</li><li><strong>Monday <code>08:00 AM HKT</code> (<code>00:00 UTC</code>):</strong> Same full refresh <strong>plus</strong> weekly HTML email briefing (<code>data/weekly_email.html</code> with offline <code>market_liquidity_dashboard.html</code> attached).</li></ul></li><li><strong>Key Weekly Releases to Watch:</strong> U.S. Treasury <code>DTS</code> (daily ~16:00 ET), NY Fed <code>SOFR</code> (daily ~08:00 ET), Fed <code>H.4.1</code> balance sheet &amp; Primary Dealer stats (Thursday ~16:30 ET), <code>H.8</code> Bank Credit (Friday ~16:15 ET).</li><li><strong>4-Way On-Demand Refresh (<code>↻ Refresh Data</code> button):</strong> Local <code>--serve</code> API, one-click GitHub Actions dispatch (using a browser-local Fine-Grained PAT), zero-token <strong>Pull Latest Published Data</strong> from GitHub, or <code>./scripts/refresh_now.sh --remote</code>.</li><li><strong>Feed Health Footer:</strong> Scroll to the bottom of any tab to verify every provider's status (<code>LIVE</code>, <code>CACHED</code>, or <code>ERR</code>), latest observation date, transport (<code>fred_api</code>, <code>curl/http2</code>, <code>curl/http1.1</code>), and row count.</li></ul>
+<hr class="guide-hr">
+<p><em>Informational research documentation for the Market Liquidity Monitor — not investment advice.</em></p></div>
     </div>
   </div>
 </div>
@@ -994,21 +1222,184 @@ function computeDomain(rows, keys, opts = {}) {
   return { min: ticks[0], max: ticks[ticks.length - 1], ticks };
 }
 
+const CHART_GUIDE_META = {
+  chComposite: {
+    sectionId: "guide-sec-scoring", sectionLabel: "Scoring & Lags", tone: "higher",
+    orient: "↑ Higher = Easier / More Abundant",
+    measures: "5-pillar causal weighted score (Fed 25%, Repo 20%, Money 15%, Global 20%, Stress 20%; 5Y rolling Z mapped to 0–100, 50 = 5Y avg). <strong>80–100</strong> Abundant · <strong>60–79</strong> Ample · <strong>40–59</strong> Neutral · <strong>20–39</strong> Tightening · <strong>&lt;20</strong> Scarce Stress.",
+  },
+  chOverlay: {
+    sectionId: "guide-sec-overview", sectionLabel: "Overview Tools", tone: "higher",
+    orient: "↑ Rising Liquidity = Constructive",
+    measures: "Pairs selected liquidity driver (with active lead shift) vs. risk asset and live Pearson r. Watch turning points &amp; divergences; level-vs-level r runs high (0.85–0.97) in uptrends — use 1Y/3Y or Composite Score for cyclical sensitivity.",
+  },
+  chFedNl: {
+    sectionId: "guide-sec-layer-1", sectionLabel: "Layer 1 · Fed", tone: "mixed",
+    orient: "↑ Net Liq/WALCL = Easier · ↓ TGA/RRP = Drain",
+    measures: "Spendable Fed base liquidity (<code>WALCL − TGA − ON RRP</code>). Negative 13W%/YoY% drains reserves; rising TGA or ON RRP absorbs private cash. Near $0 ON RRP, every $1 added to TGA drains bank reserves 1-for-1.",
+  },
+  chFedRes: {
+    sectionId: "guide-sec-layer-1", sectionLabel: "Layer 1 · Fed", tone: "higher",
+    orient: "↑ Higher = Easier",
+    measures: "Bank Reserves (<code>WRESBAL</code>) as % Nominal GDP — key ample-reserves yardstick: <strong>&ge;10% Ample</strong>, <strong>8–10% Watch</strong>, <strong>&lt;8% Scarce</strong> (chart lines mark 10% &amp; 8%). Tooltip also shows 13W QT/RMP monthly pace (&lt;0 QT, &gt;0 QE/RMP).",
+  },
+  chSoma: {
+    sectionId: "guide-sec-layer-1", sectionLabel: "Layer 1 · Fed", tone: "higher",
+    orient: "↑ QE/RMP = Easier · ↓ QT = Tighter",
+    measures: "NY Fed SOMA portfolio split into T-Bills, Coupons/TIPS/FRN, MBS/CMBS, and Agencies. Tracks QT balance-sheet runoff vs. T-Bill Reserve Management Purchases (RMPs).",
+  },
+  chTgaBack: {
+    sectionId: "guide-sec-layer-1", sectionLabel: "Layer 1 · Fed", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Daily Treasury checking account (TGA, left) vs. emergency Fed backstops (<code>max(SRF, WORAL) + Discount Window + FX Swaps</code>, right). Rising TGA drains bank reserves; calm backstops baseline is <strong>&lt;$10–15B</strong>, sudden spikes signal acute funding pressure.",
+  },
+  chSofrSpreads: {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Overnight reserve-scarcity barometer (<code>SOFR − IORB</code>), secured vs. unsecured (<code>SOFR − EFFR</code>), and cleared vs. tri-party congestion (<code>SOFR − TGCR</code>). Negative/zero = abundant cash; sustained <strong>+5 to +10+ bps</strong> outside quarter-end/tax dates flags tight cash.",
+  },
+  chSofrTail: {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower Dispersion = Easier (inv.)",
+    measures: "Intraday Treasury repo tail dispersion (<code>99th − 1st pct</code>) &amp; costliest 1% vs. IORB alongside daily volume (~$3T+). Normal dispersion: <strong>10–15 bps</strong>; spikes <strong>&gt;25–30 bps</strong> outside calendar turns flag fragmented funding.",
+  },
+  chOfrRepo: () => state.ofrRepoMode === "rates" ? {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Cleared repo spreads to IORB across FICC DVP (bilateral/specials), FICC GCF (interdealer), and Tri-Party. Persistent widening in DVP/GCF vs. Tri-Party flags levered-fund or dealer balance-sheet pressure.",
+  } : {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "mixed",
+    orient: "⇄ Volume Context (Pair w/ Spreads)",
+    measures: "Daily overnight repo turnover across Tri-Party, FICC DVP, and FICC GCF ($T). Rising cleared volume alongside widening spreads confirms heavy levered Treasury financing pressing dealer capacity.",
+  },
+  chDealer: () => state.dealerMode === "pd" ? {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower Fails/Congestion = Easier (inv.)",
+    measures: "Primary Dealer net UST inventory (<code>PDPOSGST-TOT</code>) and settlement Fails-to-Deliver (<code>PDFTD-USTET</code>, scored inverted). Rising fails signal collateral scarcity/bottlenecks; record dealer inventory limits shock-absorption capacity.",
+  } : {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Post-LIBOR short-term bank &amp; corporate funding spread (<code>3M Fin / Non-Fin CP − 3M T-Bill</code>). Calm: <strong>&lt;15–20 bps</strong> (can dip slightly negative); stress: <strong>&gt;40–50 bps</strong>.",
+  },
+  chUsM2: {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "higher",
+    orient: "↑ Higher = Easier",
+    measures: "Broad US money supply (<code>M2SL</code>) YoY %, leading 3M annualized pace, and Velocity (<code>GDP / M2</code>). Negative YoY is rare/contractionary; <strong>4–7%</strong> is historically normal expansion.",
+  },
+  chBankCred: {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "higher",
+    orient: "↑ Higher = Easier",
+    measures: "Private balance-sheet creation across H.8 Commercial Bank Credit (loans + securities), Bank Deposits, and C&amp;I corporate loans (YoY %). Sustained growth confirms active credit creation; deposit drains constrain lending.",
+  },
+  chSloos: {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "mixed",
+    orient: "↓ Raw SLOOS = Easier (Plotted Inv: ↑ = Easier)",
+    measures: "Quarterly Fed Senior Loan Officer Survey plotted inverted (<code>−Net % Tightening</code>) vs. C&amp;I Loan YoY %. Raw SLOOS <strong>&gt;+20%</strong> marks tightening cycles; <strong>&le;0%</strong> removes headwinds. Leads C&amp;I loan growth by <strong>2–4 quarters</strong>.",
+  },
+  chMmf: () => state.mmfMode === "alloc" ? {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "mixed",
+    orient: "⇄ Allocation Mix (Bills/Repo = Active)",
+    measures: "Monthly OFR SEC N-MFP MMF holdings across Treasuries, Private Repo, and Fed ON RRP (~$8.5T+ pool). Shows how much cash actively funds T-bills/dealers vs. sitting passively at the Fed.",
+  } : {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "mixed",
+    orient: "⇄ Cash Dry-Powder Pool",
+    measures: "Flow of Funds Total MMF assets (<code>MMMFFAQ027S</code>) and weekly Retail MMFs (<code>WRMFNS</code>). Tracks aggregate short-term cash buffer available to absorb T-bill supply or rotate into risk assets.",
+  },
+  chGlobalCb: () => state.cbFxMode === "usd" ? {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Higher YoY = Easier",
+    measures: "Combined USD-translated assets of Fed, ECB, BoJ, plus BoE Reserves. Captures global DM QE/QT impulse <em>including</em> FX translation effects on USD-priced risk assets.",
+  } : {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Higher YoY = Easier",
+    measures: "Locks EUR/JPY/GBP at 2020-01-03 FX rates to isolate genuine local-currency central bank policy from FX swings.",
+  },
+  chG5M2: {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Higher = Easier",
+    measures: "USD-translated Global G5 broad money (~$109T: US M2, China M2, Eurozone M3, Japan M2, UK M4) with YoY % (scored) and leading 3M annualized pace (turns 1–2 quarters ahead of YoY).",
+  },
+  chGlContrib: () => state.glContribMode === "contrib" ? {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Positive Contrib. = Easier",
+    measures: "Exact percentage-point contributions (pp) to Global G5 YoY % (USD) from China, US, Eurozone, Japan, and UK — identifies which region drives global money expansion or drag.",
+  } : {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Rising M1 vs. M2 = Better Transmission",
+    measures: "PBOC China M2 &amp; M1 YoY %. Narrowing M1–M2 gap (rising M1) signals improving corporate cash velocity and real-economy credit transmission.",
+  },
+  chUsdStables: {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "mixed",
+    orient: "↓ Broad USD = Easier (inv.) · ↑ Stables = Easier",
+    measures: "Broad USD (<code>DTWEXBGS</code>, 6M% scored inv.) &amp; DXY proxy offshore Eurodollar tightness — surging USD tightens global credit. Right axis: 24/7 USD stablecoin market cap (<code>peggedUSD</code>) gauges marginal digital-dollar risk liquidity.",
+  },
+  chVol: {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "MOVE (1M UST vol) is the <strong>collateral multiplier</strong>: <strong>&lt;90</strong> benign · <strong>100–120</strong> elevated repo haircuts/VaR compression · <strong>&gt;120–140</strong> severe Treasury stress. Right axis: <code>VIX/VIX3M</code> <strong>&lt;1.0</strong> contango vs. <strong>&gt;1.0</strong> inversion (forced de-risking).",
+  },
+  chOfrFsi: () => state.ofrFsiMode === "cat" ? {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "33-variable global daily systemic stress (0 = normal) across Credit, Funding, Volatility, Safe Assets &amp; Equity Valuation. <strong>&lt;0</strong> benign · <strong>&gt;0</strong> above-average stress · <strong>&gt;+3 to +5</strong> systemic episode.",
+  } : {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Regional split of OFR FSI (0 = normal, <strong>&lt;0</strong> benign, <strong>&gt;0</strong> stressed) across US, Other Advanced Economies, and Emerging Markets — pinpoints where stress originates.",
+  },
+  chNfci: () => state.nfciMode === "headline" ? {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Chicago Fed NFCI (105 vars) + St. Louis Fed STLFSI4 (18 vars, blended 1 sub-slot in Pillar 5) + cycle-adjusted ANFCI. <strong>0</strong> = historical average · <strong>&lt;0</strong> looser · <strong>&gt;0</strong> tighter financial conditions.",
+  } : {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "NFCI decomposed into <strong>Leverage</strong>, <strong>Credit</strong>, and <strong>Risk</strong> subindices (0 = average, <strong>&gt;0</strong> tighter) — isolates balance-sheet leverage vs. risk-pricing stress.",
+  },
+  chDepth: () => state.depthMode === "oas" ? {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Option-adjusted credit spreads over Treasuries (HY scored, IG, CCC distress). Note: 5Y rolling Z-score can flag TIGHTENING on relative widening even near moderate nominal HY spreads (~3.5%).",
+  } : state.depthMode === "amihud" ? {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower Raw = Easier (Score ↑ = Better)",
+    measures: "20D rolling Amihud illiquidity (<code>(|R| / $Vol) × 10¹¹</code>) across SPY, TLT, HYG. Higher raw values = thinner order books &amp; worse secondary-market depth.",
+  } : {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "mixed",
+    orient: "⇄ Turnover Context (Pair w/ Amihud)",
+    measures: "20D avg daily dollar volume ($B) for SPY, TLT, HYG. Healthy volume with low Amihud = deep liquidity; surging volume + spiking Amihud = forced liquidation.",
+  },
+};
+function getChartGuide(containerId) {
+  const entry = CHART_GUIDE_META[containerId];
+  return typeof entry === "function" ? entry() : (entry || null);
+}
+
 const tooltipEl = document.getElementById("tooltip");
-function showTooltip(evt, title, items) {
-  tooltipEl.innerHTML = `
-    <div class="tooltip-date">${title}</div>
-    ${items.map(it => `
-      <div class="tooltip-row">
-        <span class="tooltip-label"><span class="tooltip-dot" style="background:${it.color}"></span>${it.label}</span>
-        <span class="tooltip-val">${it.text}</span>
+function showTooltip(evt, title, items, guide = null, opts = {}) {
+  const rowsHtml = (items || []).map(it => `
+    <div class="tooltip-row">
+      <span class="tooltip-label"><span class="tooltip-dot" style="background:${it.color}"></span>${it.label}</span>
+      <span class="tooltip-val">${it.text}</span>
+    </div>
+  `).join("");
+  const guideHtml = guide ? `
+    <div class="tooltip-guide${(items && items.length) ? "" : " standalone"}">
+      <div class="tooltip-guide-head">
+        <span class="tooltip-guide-lbl">Orientation</span>
+        <span class="tooltip-orient orient-${guide.tone || "mixed"}">${guide.orient}</span>
       </div>
-    `).join("")}
-  `;
+      <div class="tooltip-guide-lbl" style="margin-top:2px;">What It Measures &amp; Key Thresholds</div>
+      <div class="tooltip-guide-body">${guide.measures}</div>
+      ${opts.showHint ? `<div class="tooltip-guide-hint">Click &#9432; for full User Guide (${guide.sectionLabel}) &rarr;</div>` : ""}
+    </div>
+  ` : "";
+  tooltipEl.innerHTML = `<div class="tooltip-date">${title}</div>${rowsHtml}${guideHtml}`;
   tooltipEl.style.display = "block";
   const tw = tooltipEl.offsetWidth, th = tooltipEl.offsetHeight;
   let left = evt.clientX + 14, top = evt.clientY - th / 2;
   if (left + tw > window.innerWidth - 10) left = evt.clientX - tw - 14;
+  if (left < 10) left = 10;
   if (top < 10) top = 10;
   if (top + th > window.innerHeight - 10) top = window.innerHeight - th - 10;
   tooltipEl.style.left = `${left}px`;
@@ -1276,7 +1667,7 @@ function drawChart(containerId, config) {
     xhair.setAttribute("x1", cx.toFixed(1));
     xhair.setAttribute("x2", cx.toFixed(1));
     xhair.style.display = "block";
-    showTooltip(evt, fmtDateShort(rows[idx].date), config.tooltip(rows[idx]));
+    showTooltip(evt, fmtDateShort(rows[idx].date), config.tooltip(rows[idx]), getChartGuide(containerId));
   });
   overlay.addEventListener("mouseleave", () => { xhair.style.display = "none"; hideTooltip(); });
 }
@@ -2452,7 +2843,10 @@ function closeRefreshModal() { document.getElementById("refreshModal").classList
 document.getElementById("refreshOpenBtn").addEventListener("click", openRefreshModal);
 document.getElementById("refreshCloseBtn").addEventListener("click", closeRefreshModal);
 document.getElementById("refreshModal").addEventListener("click", e => { if (e.target.id === "refreshModal") closeRefreshModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeRefreshModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeRefreshModal(); closeGuideModal(); }
+});
+window.addEventListener("scroll", hideTooltip, { passive: true });
 document.getElementById("savePatBtn").addEventListener("click", () => {
   const v = document.getElementById("ghPatInput").value.trim();
   if (!v) { showToast("Enter a token first", true); return; }
@@ -2475,6 +2869,117 @@ document.getElementById("pullLatestBtn").addEventListener("click", async () => {
   } finally { setBusy(false); }
 });
 
+// ================= ATTACHED USER GUIDE & CHART INFO TRIGGERS =================
+function setActiveGuidePill(sectionId) {
+  document.querySelectorAll("#guideJumpPills .filter-pill").forEach(btn => {
+    btn.classList.toggle("active", Boolean(sectionId) && btn.dataset.target === sectionId);
+  });
+}
+function scrollGuideTo(sectionId) {
+  const body = document.getElementById("guideBody");
+  if (!body || !sectionId) return;
+  const target = document.getElementById(sectionId);
+  if (!target) return;
+  setActiveGuidePill(sectionId);
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function openGuideModal(sectionId = null) {
+  hideTooltip();
+  const { owner, repo } = repoInfo();
+  const ghLink = document.getElementById("openGuideGhLink");
+  if (ghLink) ghLink.href = `https://github.com/${owner}/${repo}/blob/main/USER_GUIDE.md`;
+  const modal = document.getElementById("guideModal");
+  if (!modal) return;
+  modal.classList.add("open");
+  if (sectionId) {
+    requestAnimationFrame(() => scrollGuideTo(sectionId));
+  } else {
+    setActiveGuidePill(null);
+  }
+}
+function closeGuideModal() {
+  const modal = document.getElementById("guideModal");
+  if (modal) modal.classList.remove("open");
+}
+
+const guideOpenBtn = document.getElementById("guideOpenBtn");
+if (guideOpenBtn) guideOpenBtn.addEventListener("click", () => openGuideModal());
+const footerGuideBtn = document.getElementById("footerGuideBtn");
+if (footerGuideBtn) footerGuideBtn.addEventListener("click", () => openGuideModal());
+const guideCloseBtn = document.getElementById("guideCloseBtn");
+if (guideCloseBtn) guideCloseBtn.addEventListener("click", closeGuideModal);
+const guideModalEl = document.getElementById("guideModal");
+if (guideModalEl) {
+  guideModalEl.addEventListener("click", e => { if (e.target.id === "guideModal") closeGuideModal(); });
+}
+document.querySelectorAll("#guideJumpPills .filter-pill").forEach(btn => {
+  btn.addEventListener("click", () => scrollGuideTo(btn.dataset.target));
+});
+const guideSearchEl = document.getElementById("guideSearch");
+if (guideSearchEl) {
+  guideSearchEl.addEventListener("input", e => {
+    const content = document.getElementById("guideContent");
+    const countEl = document.getElementById("guideMatchCount");
+    if (!content) return;
+    content.querySelectorAll(".guide-hit").forEach(el => el.classList.remove("guide-hit"));
+    const q = (e.target.value || "").trim().toLowerCase();
+    if (q.length < 2) {
+      if (countEl) countEl.textContent = "";
+      return;
+    }
+    const candidates = content.querySelectorAll("tbody tr, p, li, h2, h3");
+    const hits = [];
+    candidates.forEach(el => {
+      if ((el.textContent || "").toLowerCase().includes(q)) {
+        el.classList.add("guide-hit");
+        hits.push(el);
+      }
+    });
+    if (countEl) countEl.textContent = `${hits.length} match${hits.length === 1 ? "" : "es"}`;
+    if (hits.length) hits[0].scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+function wireChartInfoTriggers() {
+  document.querySelectorAll(".chart-card").forEach(card => {
+    const wrap = card.querySelector(".chart-wrap[id]");
+    const titleEl = card.querySelector(".chart-title");
+    if (!wrap || !titleEl || titleEl.querySelector(".chart-info-btn")) return;
+    const chartId = wrap.id;
+    const meta = getChartGuide(chartId);
+    if (!meta) return;
+    // Extract title text excluding dynamic badges (e.g. #corrBadge)
+    const clone = titleEl.cloneNode(true);
+    clone.querySelectorAll(".pill, .chart-info-btn").forEach(n => n.remove());
+    const cleanTitle = (clone.textContent || "").replace(/\s+/g, " ").trim() || chartId;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chart-info-btn";
+    btn.dataset.chartId = chartId;
+    btn.setAttribute("aria-label", `Orientation and thresholds for ${cleanTitle}`);
+    btn.innerHTML = "&#9432;";
+    titleEl.appendChild(btn);
+
+    const showAt = evt => showTooltip(evt, cleanTitle, [], getChartGuide(chartId), { showHint: true });
+    btn.addEventListener("mouseenter", showAt);
+    btn.addEventListener("mousemove", showAt);
+    btn.addEventListener("focus", () => {
+      const r = btn.getBoundingClientRect();
+      showAt({ clientX: r.right, clientY: r.top + r.height / 2 });
+    });
+    btn.addEventListener("mouseleave", hideTooltip);
+    btn.addEventListener("blur", hideTooltip);
+    btn.addEventListener("click", evt => {
+      evt.stopPropagation();
+      hideTooltip();
+      const g = getChartGuide(chartId);
+      openGuideModal(g ? g.sectionId : null);
+    });
+  });
+}
+
+wireChartInfoTriggers();
 applyTheme();
 renderEverything();
 </script>

@@ -31,6 +31,7 @@ import io
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -2556,7 +2557,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 8px; margin-bottom: 6px;
   }
-  .chart-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
+  .chart-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .chart-info-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 19px; height: 19px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg-elev);
+    color: var(--text-dim); font-size: 0.7rem; font-weight: 700; line-height: 1;
+    cursor: pointer; transition: color 0.15s, border-color 0.15s, background 0.15s;
+    padding: 0; flex-shrink: 0;
+  }
+  .chart-info-btn:hover, .chart-info-btn:focus-visible {
+    color: var(--accent); border-color: var(--accent); background: rgba(56, 189, 248, 0.12);
+    outline: none;
+  }
   .chart-meta { font-size: 0.74rem; color: var(--text-dim); }
   .chart-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .chart-toggle {
@@ -2623,13 +2636,123 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .tooltip {
     position: fixed; pointer-events: none; z-index: 999; background: var(--tooltip-bg);
     border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 0.76rem;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); min-width: 215px; display: none;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); min-width: 215px; max-width: 355px; line-height: 1.4; display: none;
   }
   .tooltip-date { font-weight: 700; margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px solid var(--border); color: var(--text); }
   .tooltip-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 1.5px 0; }
   .tooltip-label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); }
   .tooltip-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .tooltip-val { font-weight: 600; color: var(--text); }
+  .tooltip-guide {
+    margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .tooltip-guide.standalone { margin-top: 0; padding-top: 2px; border-top: none; }
+  .tooltip-guide-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .tooltip-guide-lbl {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim);
+  }
+  .tooltip-orient {
+    font-size: 0.67rem; font-weight: 700; padding: 1.5px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .tooltip-orient.orient-higher { background: rgba(16, 185, 129, 0.15); color: var(--emerald); }
+  .tooltip-orient.orient-lower { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+  .tooltip-orient.orient-mixed { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+  .tooltip-guide-body { font-size: 0.71rem; color: var(--text-muted); line-height: 1.4; }
+  .tooltip-guide-body strong { color: var(--text); font-weight: 600; }
+  .tooltip-guide-body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.68rem; background: var(--grid); padding: 0 3px; border-radius: 3px; color: var(--text); }
+  .tooltip-guide-hint { font-size: 0.66rem; color: var(--accent); margin-top: 2px; }
+
+  .modal-panel.guide-panel {
+    max-width: 1040px; width: 100%; height: min(88vh, 860px); display: flex; flex-direction: column;
+  }
+  .guide-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 18px; border-bottom: 1px solid var(--border); background: var(--bg-card); flex-shrink: 0;
+  }
+  .guide-jump-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .guide-jump-pills .filter-pill { font-size: 0.7rem; padding: 3px 8px; }
+  .guide-search-wrap { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  #guideSearch { min-width: 215px; width: 215px; font-size: 0.74rem; padding: 4px 9px; }
+  .guide-match-count { font-size: 0.71rem; color: var(--text-dim); white-space: nowrap; }
+  .guide-body { flex: 1; overflow-y: auto; padding: 18px 22px 28px; scroll-behavior: smooth; }
+  .guide-content { font-size: 0.84rem; color: var(--text-muted); line-height: 1.56; }
+  .guide-content h1 { font-size: 1.28rem; color: var(--text); margin: 0 0 8px; letter-spacing: -0.015em; }
+  .guide-content h2 { font-size: 1.06rem; color: var(--text); margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); letter-spacing: -0.01em; scroll-margin-top: 10px; }
+  .guide-content h3 { font-size: 0.94rem; color: var(--text); margin: 18px 0 8px; scroll-margin-top: 10px; }
+  .guide-content p { margin: 0 0 10px; }
+  .guide-content ul, .guide-content ol { margin: 0 0 11px 20px; }
+  .guide-content li { margin: 0 0 4px; }
+  .guide-content ul.guide-sublist { margin: 4px 0 4px 18px; }
+  .guide-content strong { color: var(--text); font-weight: 600; }
+  .guide-content a { color: var(--accent); text-decoration: none; }
+  .guide-content a:hover { text-decoration: underline; }
+  .guide-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76rem;
+    background: var(--bg-elev); border: 1px solid var(--border); padding: 1px 4px; border-radius: 4px; color: var(--text);
+  }
+  .guide-pre {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; overflow-x: auto; margin: 0 0 12px;
+  }
+  .guide-pre code { border: none; padding: 0; background: transparent; }
+  .guide-hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  .guide-math {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 16px; margin: 8px 0 12px; display: flex; align-items: center; justify-content: center;
+    gap: 5px; font-size: 0.94rem; color: var(--text); overflow-x: auto;
+  }
+  .guide-inline-math { font-family: Georgia, "Times New Roman", serif; color: var(--text); }
+  .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.15; font-size: 0.88em; }
+  .math-num { border-bottom: 1px solid var(--text-muted); padding: 0 5px 2px; }
+  .math-den { padding: 2px 5px 0; }
+  .guide-chain {
+    display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 6px;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 10px; margin: 12px 0 14px; overflow-x: auto;
+  }
+  .guide-chain-branch { display: flex; flex-direction: column; gap: 6px; flex: 1.2 1 0; min-width: 148px; }
+  .guide-chain-node {
+    display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; border-radius: 8px;
+    background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--slate);
+    flex: 1 1 0; min-width: 118px;
+  }
+  .guide-chain-branch .guide-chain-node { flex: none; min-width: 0; }
+  .guide-chain-node.n-fed { border-top-color: var(--accent); }
+  .guide-chain-node.n-repo { border-top-color: var(--violet); }
+  .guide-chain-node.n-money { border-top-color: var(--emerald); }
+  .guide-chain-node.n-global { border-top-color: var(--amber); }
+  .guide-chain-node.n-stress { border-top-color: var(--rose); }
+  .guide-chain-node.n-risk { border-top-color: var(--cyan); }
+  .gc-k { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); }
+  .gc-t { font-size: 0.72rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .guide-chain-arrow { font-size: 0.95rem; color: var(--text-dim); font-weight: 700; flex-shrink: 0; }
+  .guide-alert {
+    border-radius: 8px; padding: 10px 13px; margin: 10px 0 13px; border: 1px solid var(--border);
+    border-left-width: 4px; background: var(--bg-elev); font-size: 0.8rem;
+  }
+  .guide-alert.alert-note { border-left-color: var(--accent); }
+  .guide-alert.alert-important { border-left-color: var(--violet); }
+  .guide-alert.alert-tip { border-left-color: var(--emerald); }
+  .guide-alert.alert-warning, .guide-alert.alert-caution { border-left-color: var(--amber); }
+  .guide-alert-title { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text); margin-bottom: 3px; }
+  .guide-table-wrap { overflow-x: auto; margin: 8px 0 14px; border: 1px solid var(--border); border-radius: 9px; }
+  table.guide-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+  table.guide-table th {
+    background: var(--bg-elev); color: var(--text-dim); font-size: 0.67rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em; padding: 7px 9px; border-bottom: 1px solid var(--border);
+  }
+  table.guide-table td { padding: 7px 9px; border-bottom: 1px solid var(--grid); vertical-align: top; color: var(--text-muted); }
+  table.guide-table tbody tr:last-child td { border-bottom: none; }
+  table.guide-table tbody tr:nth-child(even) { background: var(--row-alt); }
+  .guide-hit { background: rgba(245, 158, 11, 0.16) !important; outline: 1px solid rgba(245, 158, 11, 0.45); border-radius: 4px; }
+  .guide-inline-link {
+    background: none; border: none; color: var(--accent); cursor: pointer;
+    font: inherit; font-weight: 600; text-decoration: underline; padding: 0; margin-left: 6px;
+  }
+  .guide-inline-link:hover { opacity: 0.82; }
 
   footer {
     margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border);
@@ -2721,6 +2844,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button data-range="MAX">MAX</button>
       </div>
       <button class="ctrl-btn" id="themeBtn" title="Toggle Dark/Light Theme">&#9790; Theme</button>
+      <button class="ctrl-btn" id="guideOpenBtn" title="Open User Guide &amp; Metric Reference">&#9432; User Guide</button>
       <button class="ctrl-btn primary" id="refreshOpenBtn" title="Refresh liquidity data on demand">
         <span id="refreshBtnIcon">&#8635;</span> Refresh Data
       </button>
@@ -3132,7 +3256,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <div class="source-grid" id="sourceGrid"></div>
     <div style="font-size:0.72rem;color:var(--text-dim);line-height:1.5;">
-      Methodology note: All indicators are scored causally using point-in-time trailing 5-year rolling Z-scores (clipped to ±3σ, mapped to 0–100) with explicit publication-lag offsets (H.4.1 +1d, PD/H.8 +8–9d, M2/G5 +15–30d, GDP/SLOOS +35d). Higher Composite Score indicates more abundant / easing liquidity. 100% keyless public data feeds. Informational research tool — not investment advice.
+      Methodology note: All indicators are scored causally using point-in-time trailing 5-year rolling Z-scores (clipped to ±3σ, mapped to 0–100) with explicit publication-lag offsets (H.4.1 +1d, PD/H.8 +8–9d, M2/G5 +15–30d, GDP/SLOOS +35d). Higher Composite Score indicates more abundant / easing liquidity. 100% keyless public data feeds. Informational research tool — not investment advice.<button type="button" class="guide-inline-link" id="footerGuideBtn">Open Full User Guide</button>
     </div>
   </footer>
 </div>
@@ -3201,6 +3325,40 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button class="action-btn secondary" id="pullLatestBtn">&#8681; Pull Latest Published Data</button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Attached Offline User Guide Modal -->
+<div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+  <div class="modal-panel guide-panel">
+    <div class="modal-head">
+      <div class="modal-title" id="guideModalTitle">&#9432; Market Liquidity Monitor — User Guide</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a class="ctrl-btn" id="openGuideGhLink" href="https://github.com/msmwong/market-liquidity-dashboard/blob/main/USER_GUIDE.md" target="_blank" rel="noopener" style="text-decoration:none;padding:5px 10px;font-size:0.74rem;">GitHub MD &#8599;</a>
+        <button class="modal-close" id="guideCloseBtn" aria-label="Close User Guide">&times;</button>
+      </div>
+    </div>
+    <div class="guide-toolbar">
+      <div class="guide-jump-pills" id="guideJumpPills">
+        <button type="button" class="filter-pill" data-target="guide-sec-chain">Chain</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-scoring">Scoring &amp; Lags</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-1">L1 Fed</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-2">L2 Repo</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-3">L3 Money</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-4">L4 Global</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-layer-5">L5 Stress</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-overview">Overview</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-playbook">Playbook</button>
+        <button type="button" class="filter-pill" data-target="guide-sec-cadence">Cadence</button>
+      </div>
+      <div class="guide-search-wrap">
+        <input type="search" class="search-input" id="guideSearch" placeholder="Search SOFR, MOVE, TGA...">
+        <span class="guide-match-count" id="guideMatchCount"></span>
+      </div>
+    </div>
+    <div class="guide-body" id="guideBody">
+      <div class="guide-content" id="guideContent">__USER_GUIDE_HTML__</div>
     </div>
   </div>
 </div>
@@ -3327,21 +3485,184 @@ function computeDomain(rows, keys, opts = {}) {
   return { min: ticks[0], max: ticks[ticks.length - 1], ticks };
 }
 
+const CHART_GUIDE_META = {
+  chComposite: {
+    sectionId: "guide-sec-scoring", sectionLabel: "Scoring & Lags", tone: "higher",
+    orient: "↑ Higher = Easier / More Abundant",
+    measures: "5-pillar causal weighted score (Fed 25%, Repo 20%, Money 15%, Global 20%, Stress 20%; 5Y rolling Z mapped to 0–100, 50 = 5Y avg). <strong>80–100</strong> Abundant · <strong>60–79</strong> Ample · <strong>40–59</strong> Neutral · <strong>20–39</strong> Tightening · <strong>&lt;20</strong> Scarce Stress.",
+  },
+  chOverlay: {
+    sectionId: "guide-sec-overview", sectionLabel: "Overview Tools", tone: "higher",
+    orient: "↑ Rising Liquidity = Constructive",
+    measures: "Pairs selected liquidity driver (with active lead shift) vs. risk asset and live Pearson r. Watch turning points &amp; divergences; level-vs-level r runs high (0.85–0.97) in uptrends — use 1Y/3Y or Composite Score for cyclical sensitivity.",
+  },
+  chFedNl: {
+    sectionId: "guide-sec-layer-1", sectionLabel: "Layer 1 · Fed", tone: "mixed",
+    orient: "↑ Net Liq/WALCL = Easier · ↓ TGA/RRP = Drain",
+    measures: "Spendable Fed base liquidity (<code>WALCL − TGA − ON RRP</code>). Negative 13W%/YoY% drains reserves; rising TGA or ON RRP absorbs private cash. Near $0 ON RRP, every $1 added to TGA drains bank reserves 1-for-1.",
+  },
+  chFedRes: {
+    sectionId: "guide-sec-layer-1", sectionLabel: "Layer 1 · Fed", tone: "higher",
+    orient: "↑ Higher = Easier",
+    measures: "Bank Reserves (<code>WRESBAL</code>) as % Nominal GDP — key ample-reserves yardstick: <strong>&ge;10% Ample</strong>, <strong>8–10% Watch</strong>, <strong>&lt;8% Scarce</strong> (chart lines mark 10% &amp; 8%). Tooltip also shows 13W QT/RMP monthly pace (&lt;0 QT, &gt;0 QE/RMP).",
+  },
+  chSoma: {
+    sectionId: "guide-sec-layer-1", sectionLabel: "Layer 1 · Fed", tone: "higher",
+    orient: "↑ QE/RMP = Easier · ↓ QT = Tighter",
+    measures: "NY Fed SOMA portfolio split into T-Bills, Coupons/TIPS/FRN, MBS/CMBS, and Agencies. Tracks QT balance-sheet runoff vs. T-Bill Reserve Management Purchases (RMPs).",
+  },
+  chTgaBack: {
+    sectionId: "guide-sec-layer-1", sectionLabel: "Layer 1 · Fed", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Daily Treasury checking account (TGA, left) vs. emergency Fed backstops (<code>max(SRF, WORAL) + Discount Window + FX Swaps</code>, right). Rising TGA drains bank reserves; calm backstops baseline is <strong>&lt;$10–15B</strong>, sudden spikes signal acute funding pressure.",
+  },
+  chSofrSpreads: {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Overnight reserve-scarcity barometer (<code>SOFR − IORB</code>), secured vs. unsecured (<code>SOFR − EFFR</code>), and cleared vs. tri-party congestion (<code>SOFR − TGCR</code>). Negative/zero = abundant cash; sustained <strong>+5 to +10+ bps</strong> outside quarter-end/tax dates flags tight cash.",
+  },
+  chSofrTail: {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower Dispersion = Easier (inv.)",
+    measures: "Intraday Treasury repo tail dispersion (<code>99th − 1st pct</code>) &amp; costliest 1% vs. IORB alongside daily volume (~$3T+). Normal dispersion: <strong>10–15 bps</strong>; spikes <strong>&gt;25–30 bps</strong> outside calendar turns flag fragmented funding.",
+  },
+  chOfrRepo: () => state.ofrRepoMode === "rates" ? {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Cleared repo spreads to IORB across FICC DVP (bilateral/specials), FICC GCF (interdealer), and Tri-Party. Persistent widening in DVP/GCF vs. Tri-Party flags levered-fund or dealer balance-sheet pressure.",
+  } : {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "mixed",
+    orient: "⇄ Volume Context (Pair w/ Spreads)",
+    measures: "Daily overnight repo turnover across Tri-Party, FICC DVP, and FICC GCF ($T). Rising cleared volume alongside widening spreads confirms heavy levered Treasury financing pressing dealer capacity.",
+  },
+  chDealer: () => state.dealerMode === "pd" ? {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower Fails/Congestion = Easier (inv.)",
+    measures: "Primary Dealer net UST inventory (<code>PDPOSGST-TOT</code>) and settlement Fails-to-Deliver (<code>PDFTD-USTET</code>, scored inverted). Rising fails signal collateral scarcity/bottlenecks; record dealer inventory limits shock-absorption capacity.",
+  } : {
+    sectionId: "guide-sec-layer-2", sectionLabel: "Layer 2 · Repo", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Post-LIBOR short-term bank &amp; corporate funding spread (<code>3M Fin / Non-Fin CP − 3M T-Bill</code>). Calm: <strong>&lt;15–20 bps</strong> (can dip slightly negative); stress: <strong>&gt;40–50 bps</strong>.",
+  },
+  chUsM2: {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "higher",
+    orient: "↑ Higher = Easier",
+    measures: "Broad US money supply (<code>M2SL</code>) YoY %, leading 3M annualized pace, and Velocity (<code>GDP / M2</code>). Negative YoY is rare/contractionary; <strong>4–7%</strong> is historically normal expansion.",
+  },
+  chBankCred: {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "higher",
+    orient: "↑ Higher = Easier",
+    measures: "Private balance-sheet creation across H.8 Commercial Bank Credit (loans + securities), Bank Deposits, and C&amp;I corporate loans (YoY %). Sustained growth confirms active credit creation; deposit drains constrain lending.",
+  },
+  chSloos: {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "mixed",
+    orient: "↓ Raw SLOOS = Easier (Plotted Inv: ↑ = Easier)",
+    measures: "Quarterly Fed Senior Loan Officer Survey plotted inverted (<code>−Net % Tightening</code>) vs. C&amp;I Loan YoY %. Raw SLOOS <strong>&gt;+20%</strong> marks tightening cycles; <strong>&le;0%</strong> removes headwinds. Leads C&amp;I loan growth by <strong>2–4 quarters</strong>.",
+  },
+  chMmf: () => state.mmfMode === "alloc" ? {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "mixed",
+    orient: "⇄ Allocation Mix (Bills/Repo = Active)",
+    measures: "Monthly OFR SEC N-MFP MMF holdings across Treasuries, Private Repo, and Fed ON RRP (~$8.5T+ pool). Shows how much cash actively funds T-bills/dealers vs. sitting passively at the Fed.",
+  } : {
+    sectionId: "guide-sec-layer-3", sectionLabel: "Layer 3 · Money", tone: "mixed",
+    orient: "⇄ Cash Dry-Powder Pool",
+    measures: "Flow of Funds Total MMF assets (<code>MMMFFAQ027S</code>) and weekly Retail MMFs (<code>WRMFNS</code>). Tracks aggregate short-term cash buffer available to absorb T-bill supply or rotate into risk assets.",
+  },
+  chGlobalCb: () => state.cbFxMode === "usd" ? {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Higher YoY = Easier",
+    measures: "Combined USD-translated assets of Fed, ECB, BoJ, plus BoE Reserves. Captures global DM QE/QT impulse <em>including</em> FX translation effects on USD-priced risk assets.",
+  } : {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Higher YoY = Easier",
+    measures: "Locks EUR/JPY/GBP at 2020-01-03 FX rates to isolate genuine local-currency central bank policy from FX swings.",
+  },
+  chG5M2: {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Higher = Easier",
+    measures: "USD-translated Global G5 broad money (~$109T: US M2, China M2, Eurozone M3, Japan M2, UK M4) with YoY % (scored) and leading 3M annualized pace (turns 1–2 quarters ahead of YoY).",
+  },
+  chGlContrib: () => state.glContribMode === "contrib" ? {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Positive Contrib. = Easier",
+    measures: "Exact percentage-point contributions (pp) to Global G5 YoY % (USD) from China, US, Eurozone, Japan, and UK — identifies which region drives global money expansion or drag.",
+  } : {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "higher",
+    orient: "↑ Rising M1 vs. M2 = Better Transmission",
+    measures: "PBOC China M2 &amp; M1 YoY %. Narrowing M1–M2 gap (rising M1) signals improving corporate cash velocity and real-economy credit transmission.",
+  },
+  chUsdStables: {
+    sectionId: "guide-sec-layer-4", sectionLabel: "Layer 4 · Global", tone: "mixed",
+    orient: "↓ Broad USD = Easier (inv.) · ↑ Stables = Easier",
+    measures: "Broad USD (<code>DTWEXBGS</code>, 6M% scored inv.) &amp; DXY proxy offshore Eurodollar tightness — surging USD tightens global credit. Right axis: 24/7 USD stablecoin market cap (<code>peggedUSD</code>) gauges marginal digital-dollar risk liquidity.",
+  },
+  chVol: {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "MOVE (1M UST vol) is the <strong>collateral multiplier</strong>: <strong>&lt;90</strong> benign · <strong>100–120</strong> elevated repo haircuts/VaR compression · <strong>&gt;120–140</strong> severe Treasury stress. Right axis: <code>VIX/VIX3M</code> <strong>&lt;1.0</strong> contango vs. <strong>&gt;1.0</strong> inversion (forced de-risking).",
+  },
+  chOfrFsi: () => state.ofrFsiMode === "cat" ? {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "33-variable global daily systemic stress (0 = normal) across Credit, Funding, Volatility, Safe Assets &amp; Equity Valuation. <strong>&lt;0</strong> benign · <strong>&gt;0</strong> above-average stress · <strong>&gt;+3 to +5</strong> systemic episode.",
+  } : {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Regional split of OFR FSI (0 = normal, <strong>&lt;0</strong> benign, <strong>&gt;0</strong> stressed) across US, Other Advanced Economies, and Emerging Markets — pinpoints where stress originates.",
+  },
+  chNfci: () => state.nfciMode === "headline" ? {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Chicago Fed NFCI (105 vars) + St. Louis Fed STLFSI4 (18 vars, blended 1 sub-slot in Pillar 5) + cycle-adjusted ANFCI. <strong>0</strong> = historical average · <strong>&lt;0</strong> looser · <strong>&gt;0</strong> tighter financial conditions.",
+  } : {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "NFCI decomposed into <strong>Leverage</strong>, <strong>Credit</strong>, and <strong>Risk</strong> subindices (0 = average, <strong>&gt;0</strong> tighter) — isolates balance-sheet leverage vs. risk-pricing stress.",
+  },
+  chDepth: () => state.depthMode === "oas" ? {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower = Easier (inv.)",
+    measures: "Option-adjusted credit spreads over Treasuries (HY scored, IG, CCC distress). Note: 5Y rolling Z-score can flag TIGHTENING on relative widening even near moderate nominal HY spreads (~3.5%).",
+  } : state.depthMode === "amihud" ? {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "lower",
+    orient: "↓ Lower Raw = Easier (Score ↑ = Better)",
+    measures: "20D rolling Amihud illiquidity (<code>(|R| / $Vol) × 10¹¹</code>) across SPY, TLT, HYG. Higher raw values = thinner order books &amp; worse secondary-market depth.",
+  } : {
+    sectionId: "guide-sec-layer-5", sectionLabel: "Layer 5 · Stress", tone: "mixed",
+    orient: "⇄ Turnover Context (Pair w/ Amihud)",
+    measures: "20D avg daily dollar volume ($B) for SPY, TLT, HYG. Healthy volume with low Amihud = deep liquidity; surging volume + spiking Amihud = forced liquidation.",
+  },
+};
+function getChartGuide(containerId) {
+  const entry = CHART_GUIDE_META[containerId];
+  return typeof entry === "function" ? entry() : (entry || null);
+}
+
 const tooltipEl = document.getElementById("tooltip");
-function showTooltip(evt, title, items) {
-  tooltipEl.innerHTML = `
-    <div class="tooltip-date">${title}</div>
-    ${items.map(it => `
-      <div class="tooltip-row">
-        <span class="tooltip-label"><span class="tooltip-dot" style="background:${it.color}"></span>${it.label}</span>
-        <span class="tooltip-val">${it.text}</span>
+function showTooltip(evt, title, items, guide = null, opts = {}) {
+  const rowsHtml = (items || []).map(it => `
+    <div class="tooltip-row">
+      <span class="tooltip-label"><span class="tooltip-dot" style="background:${it.color}"></span>${it.label}</span>
+      <span class="tooltip-val">${it.text}</span>
+    </div>
+  `).join("");
+  const guideHtml = guide ? `
+    <div class="tooltip-guide${(items && items.length) ? "" : " standalone"}">
+      <div class="tooltip-guide-head">
+        <span class="tooltip-guide-lbl">Orientation</span>
+        <span class="tooltip-orient orient-${guide.tone || "mixed"}">${guide.orient}</span>
       </div>
-    `).join("")}
-  `;
+      <div class="tooltip-guide-lbl" style="margin-top:2px;">What It Measures &amp; Key Thresholds</div>
+      <div class="tooltip-guide-body">${guide.measures}</div>
+      ${opts.showHint ? `<div class="tooltip-guide-hint">Click &#9432; for full User Guide (${guide.sectionLabel}) &rarr;</div>` : ""}
+    </div>
+  ` : "";
+  tooltipEl.innerHTML = `<div class="tooltip-date">${title}</div>${rowsHtml}${guideHtml}`;
   tooltipEl.style.display = "block";
   const tw = tooltipEl.offsetWidth, th = tooltipEl.offsetHeight;
   let left = evt.clientX + 14, top = evt.clientY - th / 2;
   if (left + tw > window.innerWidth - 10) left = evt.clientX - tw - 14;
+  if (left < 10) left = 10;
   if (top < 10) top = 10;
   if (top + th > window.innerHeight - 10) top = window.innerHeight - th - 10;
   tooltipEl.style.left = `${left}px`;
@@ -3609,7 +3930,7 @@ function drawChart(containerId, config) {
     xhair.setAttribute("x1", cx.toFixed(1));
     xhair.setAttribute("x2", cx.toFixed(1));
     xhair.style.display = "block";
-    showTooltip(evt, fmtDateShort(rows[idx].date), config.tooltip(rows[idx]));
+    showTooltip(evt, fmtDateShort(rows[idx].date), config.tooltip(rows[idx]), getChartGuide(containerId));
   });
   overlay.addEventListener("mouseleave", () => { xhair.style.display = "none"; hideTooltip(); });
 }
@@ -4785,7 +5106,10 @@ function closeRefreshModal() { document.getElementById("refreshModal").classList
 document.getElementById("refreshOpenBtn").addEventListener("click", openRefreshModal);
 document.getElementById("refreshCloseBtn").addEventListener("click", closeRefreshModal);
 document.getElementById("refreshModal").addEventListener("click", e => { if (e.target.id === "refreshModal") closeRefreshModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeRefreshModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeRefreshModal(); closeGuideModal(); }
+});
+window.addEventListener("scroll", hideTooltip, { passive: true });
 document.getElementById("savePatBtn").addEventListener("click", () => {
   const v = document.getElementById("ghPatInput").value.trim();
   if (!v) { showToast("Enter a token first", true); return; }
@@ -4808,6 +5132,117 @@ document.getElementById("pullLatestBtn").addEventListener("click", async () => {
   } finally { setBusy(false); }
 });
 
+// ================= ATTACHED USER GUIDE & CHART INFO TRIGGERS =================
+function setActiveGuidePill(sectionId) {
+  document.querySelectorAll("#guideJumpPills .filter-pill").forEach(btn => {
+    btn.classList.toggle("active", Boolean(sectionId) && btn.dataset.target === sectionId);
+  });
+}
+function scrollGuideTo(sectionId) {
+  const body = document.getElementById("guideBody");
+  if (!body || !sectionId) return;
+  const target = document.getElementById(sectionId);
+  if (!target) return;
+  setActiveGuidePill(sectionId);
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function openGuideModal(sectionId = null) {
+  hideTooltip();
+  const { owner, repo } = repoInfo();
+  const ghLink = document.getElementById("openGuideGhLink");
+  if (ghLink) ghLink.href = `https://github.com/${owner}/${repo}/blob/main/USER_GUIDE.md`;
+  const modal = document.getElementById("guideModal");
+  if (!modal) return;
+  modal.classList.add("open");
+  if (sectionId) {
+    requestAnimationFrame(() => scrollGuideTo(sectionId));
+  } else {
+    setActiveGuidePill(null);
+  }
+}
+function closeGuideModal() {
+  const modal = document.getElementById("guideModal");
+  if (modal) modal.classList.remove("open");
+}
+
+const guideOpenBtn = document.getElementById("guideOpenBtn");
+if (guideOpenBtn) guideOpenBtn.addEventListener("click", () => openGuideModal());
+const footerGuideBtn = document.getElementById("footerGuideBtn");
+if (footerGuideBtn) footerGuideBtn.addEventListener("click", () => openGuideModal());
+const guideCloseBtn = document.getElementById("guideCloseBtn");
+if (guideCloseBtn) guideCloseBtn.addEventListener("click", closeGuideModal);
+const guideModalEl = document.getElementById("guideModal");
+if (guideModalEl) {
+  guideModalEl.addEventListener("click", e => { if (e.target.id === "guideModal") closeGuideModal(); });
+}
+document.querySelectorAll("#guideJumpPills .filter-pill").forEach(btn => {
+  btn.addEventListener("click", () => scrollGuideTo(btn.dataset.target));
+});
+const guideSearchEl = document.getElementById("guideSearch");
+if (guideSearchEl) {
+  guideSearchEl.addEventListener("input", e => {
+    const content = document.getElementById("guideContent");
+    const countEl = document.getElementById("guideMatchCount");
+    if (!content) return;
+    content.querySelectorAll(".guide-hit").forEach(el => el.classList.remove("guide-hit"));
+    const q = (e.target.value || "").trim().toLowerCase();
+    if (q.length < 2) {
+      if (countEl) countEl.textContent = "";
+      return;
+    }
+    const candidates = content.querySelectorAll("tbody tr, p, li, h2, h3");
+    const hits = [];
+    candidates.forEach(el => {
+      if ((el.textContent || "").toLowerCase().includes(q)) {
+        el.classList.add("guide-hit");
+        hits.push(el);
+      }
+    });
+    if (countEl) countEl.textContent = `${hits.length} match${hits.length === 1 ? "" : "es"}`;
+    if (hits.length) hits[0].scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+function wireChartInfoTriggers() {
+  document.querySelectorAll(".chart-card").forEach(card => {
+    const wrap = card.querySelector(".chart-wrap[id]");
+    const titleEl = card.querySelector(".chart-title");
+    if (!wrap || !titleEl || titleEl.querySelector(".chart-info-btn")) return;
+    const chartId = wrap.id;
+    const meta = getChartGuide(chartId);
+    if (!meta) return;
+    // Extract title text excluding dynamic badges (e.g. #corrBadge)
+    const clone = titleEl.cloneNode(true);
+    clone.querySelectorAll(".pill, .chart-info-btn").forEach(n => n.remove());
+    const cleanTitle = (clone.textContent || "").replace(/\s+/g, " ").trim() || chartId;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chart-info-btn";
+    btn.dataset.chartId = chartId;
+    btn.setAttribute("aria-label", `Orientation and thresholds for ${cleanTitle}`);
+    btn.innerHTML = "&#9432;";
+    titleEl.appendChild(btn);
+
+    const showAt = evt => showTooltip(evt, cleanTitle, [], getChartGuide(chartId), { showHint: true });
+    btn.addEventListener("mouseenter", showAt);
+    btn.addEventListener("mousemove", showAt);
+    btn.addEventListener("focus", () => {
+      const r = btn.getBoundingClientRect();
+      showAt({ clientX: r.right, clientY: r.top + r.height / 2 });
+    });
+    btn.addEventListener("mouseleave", hideTooltip);
+    btn.addEventListener("blur", hideTooltip);
+    btn.addEventListener("click", evt => {
+      evt.stopPropagation();
+      hideTooltip();
+      const g = getChartGuide(chartId);
+      openGuideModal(g ? g.sectionId : null);
+    });
+  });
+}
+
+wireChartInfoTriggers();
 applyTheme();
 renderEverything();
 </script>
@@ -4816,10 +5251,328 @@ renderEverything();
 """
 
 
-def render_html(dataset: Dict[str, Any]) -> str:
+def _guide_heading_id(raw_text: str) -> str:
+    """Map known USER_GUIDE.md headings to stable anchor IDs for chart deep-links."""
+    low = raw_text.lower().strip()
+    if "transmission chain" in low:
+        return "guide-sec-chain"
+    if "composite scoring" in low:
+        return "guide-sec-scoring"
+    if "layer-by-layer" in low:
+        return "guide-sec-layers"
+    m_layer = re.match(r"layer\s+([1-5])\b", low)
+    if m_layer:
+        return f"guide-sec-layer-{m_layer.group(1)}"
+    if "overview tab tools" in low:
+        return "guide-sec-overview"
+    if "diagnostic playbook" in low:
+        return "guide-sec-playbook"
+    if "update cadence" in low:
+        return "guide-sec-cadence"
+    slug = re.sub(r"[^a-z0-9]+", "-", low).strip("-")
+    return f"guide-{slug or 'section'}"
+
+
+def _render_guide_inline_math(expr: str) -> str:
+    """Convert simple inline LaTeX tokens from USER_GUIDE.md into clean HTML."""
+    s = expr.strip()
+    s = s.replace("x_t", "<i>x<sub>t</sub></i>")
+    s = re.sub(r"\bW\b", "<i>W</i>", s)
+    s = re.sub(r"\bs\b", "<i>s</i>", s)
+    s = s.replace("-", "&minus;")
+    return f'<span class="guide-inline-math">{s}</span>'
+
+
+def _render_inline_md(text: str) -> str:
+    """Render inline Markdown safely: code spans first, then math, links, bold/italic."""
+    escaped = html_lib.escape(text, quote=False)
+    tokens: List[str] = []
+
+    def _stash(fragment: str) -> str:
+        idx = len(tokens)
+        tokens.append(fragment)
+        return f"\x00TOK{idx}\x00"
+
+    # 1. Inline code spans (protect $, _, *, brackets inside code)
+    escaped = re.sub(r"`([^`]+)`", lambda m: _stash(f"<code>{m.group(1)}</code>"), escaped)
+    # 2. Inline math spans ($...$)
+    escaped = re.sub(
+        r"\$([^$\n]+?)\$",
+        lambda m: _stash(_render_guide_inline_math(m.group(1))),
+        escaped,
+    )
+    # 3. Markdown links [label](url)
+    def _link_repl(m: re.Match[str]) -> str:
+        label = m.group(1)
+        href = m.group(2).strip()
+        if not href.startswith(("http://", "https://", "mailto:", "#")):
+            return m.group(0)
+        safe_href = html_lib.escape(href, quote=True)
+        return _stash(f'<a href="{safe_href}" target="_blank" rel="noopener">{label}</a>')
+
+    escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _link_repl, escaped)
+    # 4. Bold and italic (asterisk-only so snake_case names are never mangled)
+    escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", escaped)
+    # 5. Restore stashed placeholders
+    escaped = re.sub(r"\x00TOK(\d+)\x00", lambda m: tokens[int(m.group(1))], escaped)
+    return escaped
+
+
+def _render_guide_chain_html() -> str:
+    """Native HTML/CSS 5-layer liquidity transmission diagram (zero external deps)."""
+    return (
+        '<div class="guide-chain" role="img" aria-label="5-Layer Liquidity Transmission Chain">'
+        '<div class="guide-chain-node n-fed"><span class="gc-k">Layer 1 · 25%</span><span class="gc-t">Fed Balance Sheet &amp; Reserves</span></div>'
+        '<div class="guide-chain-arrow">&rarr;</div>'
+        '<div class="guide-chain-node n-repo"><span class="gc-k">Layer 2 · 20%</span><span class="gc-t">Repo &amp; Money-Market Plumbing</span></div>'
+        '<div class="guide-chain-arrow">&rarr;</div>'
+        '<div class="guide-chain-branch">'
+        '<div class="guide-chain-node n-money"><span class="gc-k">Layer 3 · 15%</span><span class="gc-t">Broad Money, Credit &amp; MMFs</span></div>'
+        '<div class="guide-chain-node n-global"><span class="gc-k">Layer 4 · 20%</span><span class="gc-t">Global CBs, G5 M2 &amp; USD</span></div>'
+        '</div>'
+        '<div class="guide-chain-arrow">&rarr;</div>'
+        '<div class="guide-chain-node n-stress"><span class="gc-k">Layer 5 · 20%</span><span class="gc-t">Collateral Vol, Stress &amp; Depth</span></div>'
+        '<div class="guide-chain-arrow">&rarr;</div>'
+        '<div class="guide-chain-node n-risk"><span class="gc-k">Outcome</span><span class="gc-t">Risk Assets (SPX, GLD, BTC)</span></div>'
+        '</div>'
+    )
+
+
+def _render_guide_math_html(expr: str) -> str:
+    """Render display math equations from USER_GUIDE.md as styled HTML fractions."""
+    if "clip" in expr and "mu" in expr:
+        body = (
+            '<i>z<sub>t</sub></i> = clip( <i>s</i> &middot; '
+            '<span class="math-frac">'
+            '<span class="math-num"><i>x<sub>t</sub></i> &minus; &mu;<sub>[<i>t</i>&minus;<i>W</i>+1,&thinsp;<i>t</i>]</sub></span>'
+            '<span class="math-den">&sigma;<sub>[<i>t</i>&minus;<i>W</i>+1,&thinsp;<i>t</i>]</sub></span>'
+            '</span>, &minus;3.0, +3.0 )'
+        )
+    elif "Score" in expr and "50" in expr:
+        body = (
+            'Score<sub><i>t</i></sub> = 50 + '
+            '<span class="math-frac">'
+            '<span class="math-num">50</span>'
+            '<span class="math-den">3</span>'
+            '</span>'
+            '&thinsp;<i>z<sub>t</sub></i> &nbsp;&isin; [0, 100]'
+        )
+    else:
+        body = html_lib.escape(expr.strip(), quote=False)
+    return f'<div class="guide-math">{body}</div>'
+
+
+def _parse_md_table_row(line: str) -> List[str]:
+    stripped = line.strip()
+    if stripped.startswith("|"):
+        stripped = stripped[1:]
+    if stripped.endswith("|"):
+        stripped = stripped[:-1]
+    return [cell.strip() for cell in stripped.split("|")]
+
+
+def render_user_guide_html(guide_path: Optional[Path] = None) -> str:
+    """Convert USER_GUIDE.md into clean, self-contained HTML for the dashboard modal."""
+    path = guide_path or (Path(__file__).resolve().parent / "USER_GUIDE.md")
+    gh_url = f"https://github.com/{REPO_OWNER}/{REPO_NAME}/blob/main/USER_GUIDE.md"
+    if not path.exists():
+        return (
+            f'<p>User guide file <code>USER_GUIDE.md</code> was not found locally. '
+            f'<a href="{gh_url}" target="_blank" rel="noopener">View USER_GUIDE.md on GitHub &#8599;</a>.</p>'
+        )
+
+    lines = path.read_text(encoding="utf-8").splitlines()
+    out: List[str] = []
+    i = 0
+    n = len(lines)
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+
+        if not stripped:
+            i += 1
+            continue
+
+        # Horizontal rule
+        if re.match(r"^-{3,}$", stripped):
+            out.append('<hr class="guide-hr">')
+            i += 1
+            continue
+
+        # Fenced code block (mermaid -> native HTML diagram)
+        m_fence = re.match(r"^(`{3,})(.*)$", stripped)
+        if m_fence:
+            fence_len = len(m_fence.group(1))
+            lang = m_fence.group(2).strip().lower()
+            i += 1
+            code_lines: List[str] = []
+            while i < n and not re.match(rf"^`{{{fence_len},}}\s*$", lines[i].strip()):
+                code_lines.append(lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            if lang == "mermaid":
+                out.append(_render_guide_chain_html())
+            else:
+                out.append(f'<pre class="guide-pre"><code>{html_lib.escape(chr(10).join(code_lines))}</code></pre>')
+            continue
+
+        # Display math $$...$$ (single-line or multi-line)
+        if stripped.startswith("$$"):
+            if stripped.endswith("$$") and len(stripped) > 4:
+                expr = stripped[2:-2]
+                i += 1
+            else:
+                math_lines = [stripped[2:]]
+                i += 1
+                while i < n and "$$" not in lines[i]:
+                    math_lines.append(lines[i])
+                    i += 1
+                if i < n:
+                    end_part = lines[i].split("$$", 1)[0]
+                    if end_part:
+                        math_lines.append(end_part)
+                    i += 1
+                expr = " ".join(math_lines)
+            out.append(_render_guide_math_html(expr))
+            continue
+
+        # Headings (#, ##, ###)
+        m_head = re.match(r"^(#{1,4})\s+(.*)$", stripped)
+        if m_head:
+            lvl = len(m_head.group(1))
+            raw_h = m_head.group(2).strip()
+            hid = _guide_heading_id(raw_h)
+            out.append(f'<h{lvl} id="{hid}">{_render_inline_md(raw_h)}</h{lvl}>')
+            i += 1
+            continue
+
+        # GitHub Alerts / Blockquotes
+        if stripped.startswith(">"):
+            bq_lines: List[str] = []
+            while i < n and lines[i].strip().startswith(">"):
+                bq_lines.append(re.sub(r"^\s*>\s?", "", lines[i]))
+                i += 1
+            first = bq_lines[0].strip() if bq_lines else ""
+            m_alert = re.match(r"^\[!(NOTE|IMPORTANT|TIP|WARNING|CAUTION)\]\s*(.*)$", first, re.I)
+            if m_alert:
+                kind = m_alert.group(1).lower()
+                title = m_alert.group(1).upper()
+                body_lines = ([m_alert.group(2)] if m_alert.group(2) else []) + bq_lines[1:]
+                body_html = " ".join(_render_inline_md(ln.strip()) for ln in body_lines if ln.strip())
+                out.append(
+                    f'<div class="guide-alert alert-{kind}">'
+                    f'<div class="guide-alert-title">{title}</div>'
+                    f'<div class="guide-alert-body">{body_html}</div>'
+                    f'</div>'
+                )
+            else:
+                body_html = " ".join(_render_inline_md(ln.strip()) for ln in bq_lines if ln.strip())
+                out.append(f'<div class="guide-alert alert-note"><div class="guide-alert-body">{body_html}</div></div>')
+            continue
+
+        # GFM Pipe Tables
+        if stripped.startswith("|") and i + 1 < n and re.match(r"^\|?[\s:\-|]+\|[\s:\-|]*$", lines[i + 1].strip()):
+            headers = _parse_md_table_row(lines[i])
+            sep_cells = _parse_md_table_row(lines[i + 1])
+            aligns: List[str] = []
+            for sc in sep_cells:
+                sc_s = sc.strip()
+                if sc_s.startswith(":") and sc_s.endswith(":"):
+                    aligns.append("center")
+                elif sc_s.endswith(":"):
+                    aligns.append("right")
+                else:
+                    aligns.append("left")
+            i += 2
+            tbody_rows: List[str] = []
+            while i < n and lines[i].strip().startswith("|"):
+                cells = _parse_md_table_row(lines[i])
+                tds = []
+                for ci, cell in enumerate(cells):
+                    al = aligns[ci] if ci < len(aligns) else "left"
+                    tds.append(f'<td style="text-align:{al}">{_render_inline_md(cell)}</td>')
+                tbody_rows.append(f"<tr>{''.join(tds)}</tr>")
+                i += 1
+            ths = []
+            for ci, hcell in enumerate(headers):
+                al = aligns[ci] if ci < len(aligns) else "left"
+                ths.append(f'<th style="text-align:{al}">{_render_inline_md(hcell)}</th>')
+            out.append(
+                f'<div class="guide-table-wrap"><table class="guide-table">'
+                f'<thead><tr>{"".join(ths)}</tr></thead>'
+                f'<tbody>{"".join(tbody_rows)}</tbody>'
+                f'</table></div>'
+            )
+            continue
+
+        # Lists (unordered `- ` / ordered `1. `) with 1-level indented sub-bullets
+        m_ul = re.match(r"^-\s+(.*)$", line)
+        m_ol = re.match(r"^\d+\.\s+(.*)$", line)
+        if m_ul or m_ol:
+            list_tag = "ul" if m_ul else "ol"
+            items_html: List[str] = []
+            while i < n:
+                cur = lines[i]
+                if not cur.strip():
+                    break
+                if list_tag == "ul":
+                    m_item = re.match(r"^-\s+(.*)$", cur)
+                else:
+                    m_item = re.match(r"^\d+\.\s+(.*)$", cur)
+                if not m_item:
+                    break
+                item_content = _render_inline_md(m_item.group(1).strip())
+                i += 1
+                sub_items: List[str] = []
+                while i < n:
+                    m_sub = re.match(r"^\s{2,}-\s+(.*)$", lines[i])
+                    if not m_sub:
+                        break
+                    sub_items.append(f"<li>{_render_inline_md(m_sub.group(1).strip())}</li>")
+                    i += 1
+                if sub_items:
+                    item_content += f'<ul class="guide-sublist">{"".join(sub_items)}</ul>'
+                items_html.append(f"<li>{item_content}</li>")
+            out.append(f"<{list_tag}>{''.join(items_html)}</{list_tag}>")
+            continue
+
+        # Regular paragraph
+        para_lines: List[str] = []
+        while i < n:
+            cur = lines[i]
+            cur_s = cur.strip()
+            if (
+                not cur_s
+                or re.match(r"^-{3,}$", cur_s)
+                or re.match(r"^`{3,}", cur_s)
+                or cur_s.startswith("$$")
+                or re.match(r"^#{1,4}\s+", cur_s)
+                or cur_s.startswith(">")
+                or (cur_s.startswith("|") and i + 1 < n and re.match(r"^\|?[\s:\-|]+\|[\s:\-|]*$", lines[i + 1].strip()))
+                or re.match(r"^-\s+", cur)
+                or re.match(r"^\d+\.\s+", cur)
+            ):
+                break
+            para_lines.append(cur_s)
+            i += 1
+        if para_lines:
+            out.append(f"<p>{_render_inline_md(' '.join(para_lines))}</p>")
+
+    return "\n".join(out)
+
+
+def render_html(dataset: Dict[str, Any], guide_path: Optional[Path] = None) -> str:
     payload = json.dumps(dataset, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     payload = payload.replace("</", "<\\/")
-    return HTML_TEMPLATE.replace("__LIQUIDITY_DATA_JSON__", payload)
+    guide_html = render_user_guide_html(guide_path)
+    return (
+        HTML_TEMPLATE
+        .replace("__LIQUIDITY_DATA_JSON__", payload)
+        .replace("__USER_GUIDE_HTML__", guide_html)
+    )
 
 
 def _load_cache(cache_path: Path) -> Dict[str, Any]:
