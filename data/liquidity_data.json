@@ -4,70 +4,70 @@
     "repo_name": "market-liquidity-dashboard",
     "workflow_file": "update.yml",
     "dashboard_url": "https://msmwong.github.io/market-liquidity-dashboard/",
-    "generated_at_utc": "2026-12-31T05:42:54Z",
-    "generated_at_hkt": "2026-12-31 13:42 HKT",
-    "as_of_date": "2026-12-30",
+    "generated_at_utc": "2027-01-01T06:02:21Z",
+    "generated_at_hkt": "2027-01-01 14:02 HKT",
+    "as_of_date": "2026-12-31",
     "const_fx_ref_date": "2020-01-03",
     "indicator_count": 22,
     "source_status": {
       "FRED (41 series)": {
         "status": "ok",
         "count": 41,
-        "last_date": "2026-12-31",
+        "last_date": "2027-01-04",
         "transport": "fred_api"
       },
       "NY Fed SOFR": {
         "status": "ok",
-        "count": 2183,
-        "last_date": "2026-12-29",
+        "count": 2184,
+        "last_date": "2026-12-30",
         "transport": "curl/http2"
       },
       "NY Fed TGCR": {
         "status": "ok",
-        "count": 2183,
-        "last_date": "2026-12-29",
+        "count": 2184,
+        "last_date": "2026-12-30",
         "transport": "curl/http2"
       },
       "NY Fed BGCR": {
         "status": "ok",
-        "count": 2183,
-        "last_date": "2026-12-29",
+        "count": 2184,
+        "last_date": "2026-12-30",
         "transport": "curl/http2"
       },
       "NY Fed EFFR": {
         "status": "ok",
-        "count": 2720,
-        "last_date": "2026-12-29",
+        "count": 2721,
+        "last_date": "2026-12-30",
         "transport": "curl/http2"
       },
       "NY Fed SRF/Repo": {
         "status": "ok",
-        "count": 1371,
-        "last_date": "2026-12-30",
+        "count": 1372,
+        "last_date": "2026-12-31",
         "transport": "curl/http2"
       },
       "NY Fed ON RRP": {
         "status": "ok",
-        "count": 2995,
-        "last_date": "2026-12-30",
+        "count": 2996,
+        "last_date": "2026-12-31",
         "transport": "curl/http2"
       },
       "NY Fed SOMA": {
         "status": "ok",
-        "count": 1095,
-        "last_date": "2026-12-23",
+        "count": 1096,
+        "last_date": "2026-12-30",
         "transport": "curl/http2"
       },
       "NY Fed PD UST Pos": {
         "status": "ok",
-        "count": 716,
-        "last_date": "2026-12-16",
+        "count": 717,
+        "last_date": "2026-12-23",
         "transport": "curl/http2"
       },
       "NY Fed PD Fails": {
         "status": "ok",
-        "count": 716,
-        "last_date": "2026-12-16",
+        "count": 717,
+        "last_date": "2026-12-23",
         "transport": "curl/http2"
       },
       "NY Fed PD Repo": {
@@ -78,20 +78,20 @@
       },
       "US Treasury DTS (TGA)": {
         "status": "ok",
-        "count": 2121,
-        "last_date": "2026-12-29",
+        "count": 2122,
+        "last_date": "2026-12-30",
         "transport": "curl/http1.1"
       },
       "OFR FSI": {
         "status": "ok",
-        "count": 5325,
-        "last_date": "2026-12-28",
+        "count": 5326,
+        "last_date": "2026-12-29",
         "transport": "curl/http2"
       },
       "OFR STFM (10 series)": {
         "status": "ok",
         "count": 10,
-        "last_date": "2026-12-29",
+        "last_date": "2026-12-30",
         "transport": "curl/http2"
       },
       "ECB Data API (M3)": {
@@ -121,32 +121,32 @@
       "Yahoo Finance (10 tickers)": {
         "status": "ok",
         "count": 10,
-        "last_date": "2026-12-31",
+        "last_date": "2027-01-01",
         "transport": "curl/http2"
       },
       "DefiLlama Stablecoins": {
         "status": "ok",
-        "count": 3320,
-        "last_date": "2026-12-31",
+        "count": 3321,
+        "last_date": "2027-01-01",
         "transport": "curl/http2"
       }
     }
   },
   "composite": {
-    "overall_score": 51.4,
+    "overall_score": 49.7,
     "overall_regime": {
       "label": "NEUTRAL / WATCH",
       "level": "warn",
       "color": "#f59e0b"
     },
-    "impulse_4w": 0.8,
-    "impulse_13w": 1.3,
+    "impulse_4w": -0.9,
+    "impulse_13w": -0.5,
     "impulse_label": "Stable",
     "pillars": {
       "fed": {
         "label": "Fed Balance Sheet",
         "weight": 25,
-        "score": 46.5,
+        "score": 41.6,
         "regime": {
           "label": "NEUTRAL / WATCH",
           "level": "warn",
@@ -176,7 +176,7 @@
       "global": {
         "label": "Global Liquidity",
         "weight": 20,
-        "score": 45.3,
+        "score": 45.2,
         "regime": {
           "label": "NEUTRAL / WATCH",
           "level": "warn",
@@ -186,7 +186,7 @@
       "stress": {
         "label": "Stress & Depth",
         "weight": 20,
-        "score": 54.1,
+        "score": 51.6,
         "regime": {
           "label": "NEUTRAL / WATCH",
           "level": "warn",
@@ -196,34 +196,34 @@
     },
     "counts": {
       "ok": 2,
-      "cool": 12,
-      "warn": 4,
+      "cool": 10,
+      "warn": 5,
       "orange": 3,
-      "alert": 1
+      "alert": 2
     }
   },
   "kpis": {
-    "fed_netliq_t": 5.84,
-    "fed_netliq_date": "2026-12-29",
-    "fed_netliq_4w_b": -6.0,
-    "fed_netliq_13w_b": -4.0,
-    "fed_walcl_t": 6.76,
-    "fed_tga_b": 914.0,
-    "fed_rrp_b": 0.6,
-    "res_gdp_pct": 8.92,
-    "res_t": 2.95,
-    "res_date": "2026-12-23",
-    "sofr_iorb_bps": 6.0,
-    "sofr_p99_iorb_bps": 15.0,
-    "sofr_rate": 4.21,
-    "sofr_date": "2026-12-29",
+    "fed_netliq_t": 5.8,
+    "fed_netliq_date": "2026-12-30",
+    "fed_netliq_4w_b": -46.0,
+    "fed_netliq_13w_b": -45.0,
+    "fed_walcl_t": 6.75,
+    "fed_tga_b": 925.0,
+    "fed_rrp_b": 22.3,
+    "res_gdp_pct": 8.96,
+    "res_t": 2.96,
+    "res_date": "2026-12-30",
+    "sofr_iorb_bps": 5.0,
+    "sofr_p99_iorb_bps": 14.0,
+    "sofr_rate": 4.2,
+    "sofr_date": "2026-12-30",
     "g5_m2_t": 109.0,
     "g5_m2_yoy": 5.13,
     "g5_date": "2026-11-01",
-    "move": 88.6,
-    "move_date": "2026-12-30",
-    "ofr_fsi": -2.32,
-    "ofr_date": "2026-12-28"
+    "move": 100.3,
+    "move_date": "2026-12-31",
+    "ofr_fsi": -2.38,
+    "ofr_date": "2026-12-29"
   },
   "recessions": [
     {
@@ -242,17 +242,17 @@
       "pillar": "Fed Balance Sheet",
       "label": "Fed Net Liquidity (13W %)",
       "source": "FRED + DTS",
-      "date": "2026-12-29",
-      "raw_val": -0.0738,
-      "display_val": "-0.07%",
-      "delta_1m": "-0.36 pp",
-      "delta_3m": "+1.67 pp",
-      "z_score": 0.17,
-      "score": 52.8,
+      "date": "2026-12-30",
+      "raw_val": -0.7637,
+      "display_val": "-0.76%",
+      "delta_1m": "-1.05 pp",
+      "delta_3m": "+0.98 pp",
+      "z_score": 0.0,
+      "score": 50.0,
       "signal": {
-        "label": "SUPPORTIVE",
-        "level": "cool",
-        "color": "#22d3ee"
+        "label": "NEUTRAL",
+        "level": "warn",
+        "color": "#f59e0b"
       },
       "detail": "WALCL − TGA − ON RRP 13-week momentum"
     },
@@ -262,13 +262,13 @@
       "pillar": "Fed Balance Sheet",
       "label": "Fed Net Liquidity (YoY %)",
       "source": "FRED + DTS",
-      "date": "2026-12-29",
-      "raw_val": 1.413,
-      "display_val": "+1.41%",
-      "delta_1m": "-2.01 pp",
-      "delta_3m": "-0.50 pp",
-      "z_score": 0.54,
-      "score": 59.0,
+      "date": "2026-12-30",
+      "raw_val": 0.7128,
+      "display_val": "+0.71%",
+      "delta_1m": "-2.71 pp",
+      "delta_3m": "-1.20 pp",
+      "z_score": 0.44,
+      "score": 57.4,
       "signal": {
         "label": "SUPPORTIVE",
         "level": "cool",
@@ -282,13 +282,13 @@
       "pillar": "Fed Balance Sheet",
       "label": "Bank Reserves (% Nominal GDP)",
       "source": "FRED H.4.1 / GDP",
-      "date": "2026-12-23",
-      "raw_val": 8.9222,
-      "display_val": "8.92%",
-      "delta_1m": "+0.14 pp",
-      "delta_3m": "+0.01 pp",
-      "z_score": -1.46,
-      "score": 25.7,
+      "date": "2026-12-30",
+      "raw_val": 8.9574,
+      "display_val": "8.96%",
+      "delta_1m": "+0.17 pp",
+      "delta_3m": "+0.04 pp",
+      "z_score": -1.44,
+      "score": 26.0,
       "signal": {
         "label": "TIGHTENING",
         "level": "orange",
@@ -302,17 +302,17 @@
       "pillar": "Fed Balance Sheet",
       "label": "Fed Backstops (SRF + DW + Swaps)",
       "source": "NY Fed / H.4.1",
-      "date": "2026-12-23",
-      "raw_val": 10.603,
-      "display_val": "$10.6B",
-      "delta_1m": "-1.2B",
-      "delta_3m": "+0.5B",
-      "z_score": -0.09,
-      "score": 48.5,
+      "date": "2026-12-30",
+      "raw_val": 33.9,
+      "display_val": "$33.9B",
+      "delta_1m": "+22.1B",
+      "delta_3m": "+23.8B",
+      "z_score": -1.21,
+      "score": 29.8,
       "signal": {
-        "label": "NEUTRAL",
-        "level": "warn",
-        "color": "#f59e0b"
+        "label": "TIGHTENING",
+        "level": "orange",
+        "color": "#fb923c"
       },
       "detail": "Emergency liquidity demand (inverted)"
     },
@@ -322,13 +322,13 @@
       "pillar": "Fed Balance Sheet",
       "label": "TGA + ON RRP 13W Drain",
       "source": "DTS + NY Fed",
-      "date": "2026-12-29",
-      "raw_val": 19.345,
-      "display_val": "$+19.3B",
-      "delta_1m": "+35.3B",
-      "delta_3m": "-103.1B",
-      "z_score": -0.2,
-      "score": 46.6,
+      "date": "2026-12-30",
+      "raw_val": 52.265,
+      "display_val": "$+52.3B",
+      "delta_1m": "+68.2B",
+      "delta_3m": "-70.2B",
+      "z_score": -0.31,
+      "score": 44.8,
       "signal": {
         "label": "NEUTRAL",
         "level": "warn",
@@ -342,13 +342,13 @@
       "pillar": "Repo & Plumbing",
       "label": "SOFR − IORB Spread (5D MA)",
       "source": "NY Fed / FRED",
-      "date": "2026-12-29",
-      "raw_val": 5.2,
-      "display_val": "+5.2 bps",
-      "delta_1m": "-2.4 bps",
-      "delta_3m": "+6.6 bps",
-      "z_score": -2.06,
-      "score": 15.6,
+      "date": "2026-12-30",
+      "raw_val": 5.8,
+      "display_val": "+5.8 bps",
+      "delta_1m": "-1.8 bps",
+      "delta_3m": "+7.2 bps",
+      "z_score": -2.17,
+      "score": 13.9,
       "signal": {
         "label": "STRESSED",
         "level": "alert",
@@ -362,13 +362,13 @@
       "pillar": "Repo & Plumbing",
       "label": "SOFR 99th − 1st Pct (5D MA)",
       "source": "NY Fed",
-      "date": "2026-12-29",
-      "raw_val": 15.0,
-      "display_val": "15.0 bps",
-      "delta_1m": "-0.0 bps",
-      "delta_3m": "+0.2 bps",
-      "z_score": 0.41,
-      "score": 56.9,
+      "date": "2026-12-30",
+      "raw_val": 15.2,
+      "display_val": "15.2 bps",
+      "delta_1m": "+0.2 bps",
+      "delta_3m": "+0.4 bps",
+      "z_score": 0.38,
+      "score": 56.3,
       "signal": {
         "label": "SUPPORTIVE",
         "level": "cool",
@@ -382,7 +382,7 @@
       "pillar": "Repo & Plumbing",
       "label": "SOFR − TGCR Spread (5D MA)",
       "source": "NY Fed",
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "raw_val": 2.0,
       "display_val": "+2.0 bps",
       "delta_1m": "-0.6 bps",
@@ -403,12 +403,12 @@
       "label": "3M Fin CP − 3M T-Bill",
       "source": "FRED",
       "date": "2026-12-23",
-      "raw_val": -4.0,
-      "display_val": "-4.0 bps",
-      "delta_1m": "+0.0 bps",
-      "delta_3m": "-20.0 bps",
-      "z_score": 1.29,
-      "score": 71.5,
+      "raw_val": -3.0,
+      "display_val": "-3.0 bps",
+      "delta_1m": "+1.0 bps",
+      "delta_3m": "-19.0 bps",
+      "z_score": 1.21,
+      "score": 70.1,
       "signal": {
         "label": "EASING / AMPLE",
         "level": "ok",
@@ -422,13 +422,13 @@
       "pillar": "Repo & Plumbing",
       "label": "PD Treasury Fails-to-Deliver",
       "source": "NY Fed PD",
-      "date": "2026-12-16",
-      "raw_val": 83.577,
-      "display_val": "$83.6B",
-      "delta_1m": "+10.0B",
-      "delta_3m": "-108.9B",
-      "z_score": 0.61,
-      "score": 60.1,
+      "date": "2026-12-23",
+      "raw_val": 74.305,
+      "display_val": "$74.3B",
+      "delta_1m": "+0.8B",
+      "delta_3m": "-118.2B",
+      "z_score": 0.82,
+      "score": 63.7,
       "signal": {
         "label": "SUPPORTIVE",
         "level": "cool",
@@ -462,8 +462,8 @@
       "pillar": "Money & Credit",
       "label": "Commercial Bank Credit (YoY %)",
       "source": "FRED H.8",
-      "date": "2026-12-16",
-      "raw_val": 6.7879,
+      "date": "2026-12-23",
+      "raw_val": 6.7875,
       "display_val": "+6.79%",
       "delta_1m": "+0.01 pp",
       "delta_3m": "+0.61 pp",
@@ -483,8 +483,8 @@
       "label": "C&I Loan Growth (YoY %)",
       "source": "FRED BUSLOANS",
       "date": "2026-11-01",
-      "raw_val": 11.4674,
-      "display_val": "+11.47%",
+      "raw_val": 11.4643,
+      "display_val": "+11.46%",
       "delta_1m": "-0.32 pp",
       "delta_3m": "+1.03 pp",
       "z_score": 1.43,
@@ -523,12 +523,12 @@
       "label": "G3 CB Assets YoY (USD)",
       "source": "Fed/ECB/BoJ",
       "date": "2026-12-25",
-      "raw_val": -6.5235,
-      "display_val": "-6.52%",
-      "delta_1m": "-0.13 pp",
-      "delta_3m": "-0.69 pp",
-      "z_score": -0.18,
-      "score": 47.0,
+      "raw_val": -6.5644,
+      "display_val": "-6.56%",
+      "delta_1m": "-0.17 pp",
+      "delta_3m": "-0.73 pp",
+      "z_score": -0.19,
+      "score": 46.9,
       "signal": {
         "label": "NEUTRAL",
         "level": "warn",
@@ -582,17 +582,17 @@
       "pillar": "Stress & Depth",
       "label": "MOVE Treasury Volatility",
       "source": "Yahoo ^MOVE",
-      "date": "2026-12-30",
-      "raw_val": 88.64,
-      "display_val": "88.6",
-      "delta_1m": "-1.79",
-      "delta_3m": "-18.65",
-      "z_score": 0.56,
-      "score": 59.4,
+      "date": "2026-12-31",
+      "raw_val": 100.29,
+      "display_val": "100.3",
+      "delta_1m": "+9.86",
+      "delta_3m": "-7.00",
+      "z_score": 0.04,
+      "score": 50.7,
       "signal": {
-        "label": "SUPPORTIVE",
-        "level": "cool",
-        "color": "#22d3ee"
+        "label": "NEUTRAL",
+        "level": "warn",
+        "color": "#f59e0b"
       },
       "detail": "Collateral haircut & dealer VaR driver (inv.)"
     },
@@ -602,13 +602,13 @@
       "pillar": "Stress & Depth",
       "label": "OFR Financial Stress Index",
       "source": "OFR FSI",
-      "date": "2026-12-28",
-      "raw_val": -2.321,
-      "display_val": "-2.32",
-      "delta_1m": "-0.09",
-      "delta_3m": "-0.29",
-      "z_score": 0.93,
-      "score": 65.5,
+      "date": "2026-12-29",
+      "raw_val": -2.377,
+      "display_val": "-2.38",
+      "delta_1m": "-0.15",
+      "delta_3m": "-0.34",
+      "z_score": 0.97,
+      "score": 66.2,
       "signal": {
         "label": "SUPPORTIVE",
         "level": "cool",
@@ -642,17 +642,17 @@
       "pillar": "Stress & Depth",
       "label": "US High Yield OAS",
       "source": "FRED HY OAS",
-      "date": "2026-12-29",
-      "raw_val": 3.51,
-      "display_val": "3.51%",
-      "delta_1m": "+0.03 pp",
-      "delta_3m": "+0.27 pp",
-      "z_score": -1.37,
-      "score": 27.1,
+      "date": "2026-12-30",
+      "raw_val": 3.56,
+      "display_val": "3.56%",
+      "delta_1m": "+0.08 pp",
+      "delta_3m": "+0.32 pp",
+      "z_score": -1.52,
+      "score": 24.6,
       "signal": {
-        "label": "TIGHTENING",
-        "level": "orange",
-        "color": "#fb923c"
+        "label": "STRESSED",
+        "level": "alert",
+        "color": "#f43f5e"
       },
       "detail": "Corporate credit liquidity spread (inv.)"
     },
@@ -662,13 +662,13 @@
       "pillar": "Stress & Depth",
       "label": "ETF Amihud Illiquidity (Z)",
       "source": "SPY/TLT/HYG",
-      "date": "2026-12-30",
-      "raw_val": 0.4622,
-      "display_val": "+0.46σ",
-      "delta_1m": "+0.22",
-      "delta_3m": "-0.46",
-      "z_score": 0.46,
-      "score": 57.7,
+      "date": "2026-12-31",
+      "raw_val": 0.3288,
+      "display_val": "+0.33σ",
+      "delta_1m": "+0.09",
+      "delta_3m": "-0.59",
+      "z_score": 0.33,
+      "score": 55.5,
       "signal": {
         "label": "SUPPORTIVE",
         "level": "cool",
@@ -8906,13 +8906,13 @@
         "stress": 51.6
       },
       {
-        "date": "2026-12-30",
-        "overall": 51.4,
-        "fed": 46.5,
+        "date": "2026-12-31",
+        "overall": 49.7,
+        "fed": 41.6,
         "repo": 50.4,
         "money": 65.5,
-        "global": 45.3,
-        "stress": 54.1
+        "global": 45.2,
+        "stress": 51.6
       }
     ],
     "overlay": [
@@ -18827,14 +18827,14 @@
         "btc": 49856.1
       },
       {
-        "date": "2026-12-30",
-        "composite": 51.4,
-        "fed_nl": 5.844,
+        "date": "2026-12-31",
+        "composite": 49.7,
+        "fed_nl": 5.803,
         "g5_m2": 108.96,
         "g5_m2_yoy": 5.13,
-        "spx": 7331.4,
-        "gld": 322.23,
-        "btc": 48033.1
+        "spx": 7265.6,
+        "gld": 326.88,
+        "btc": 49938.2
       }
     ],
     "fed": [
@@ -36677,22 +36677,22 @@
         "backstop_b": 10.6
       },
       {
-        "date": "2026-12-30",
-        "walcl": 6.758,
-        "wresbal": 2.95,
-        "tga": 0.914,
-        "rrp": 0.001,
-        "netliq": 5.844,
-        "nl_13w_pct": -0.07,
-        "nl_yoy_pct": 1.41,
-        "res_gdp": 8.92,
+        "date": "2026-12-31",
+        "walcl": 6.751,
+        "wresbal": 2.962,
+        "tga": 0.925,
+        "rrp": 0.022,
+        "netliq": 5.803,
+        "nl_13w_pct": -0.76,
+        "nl_yoy_pct": 0.71,
+        "res_gdp": 8.96,
         "treast": 4.614,
-        "mbs": 1.867,
-        "qt_pace_b": 5.0,
-        "srf_b": 0.0,
-        "dw_b": 10.25,
+        "mbs": 1.857,
+        "qt_pace_b": 2.5,
+        "srf_b": 20.5,
+        "dw_b": 13.05,
         "swpt_b": 0.35,
-        "backstop_b": 10.6
+        "backstop_b": 33.9
       }
     ],
     "tga_daily": [
@@ -47300,6 +47300,11 @@
         "date": "2026-12-29",
         "tga_b": 913.9,
         "srf_b": 0.0
+      },
+      {
+        "date": "2026-12-30",
+        "tga_b": 925.2,
+        "srf_b": 0.0
       }
     ],
     "soma": [
@@ -56221,6 +56226,15 @@
         "mbs": 1.867,
         "agencies": 0.0023,
         "total": 6.3737
+      },
+      {
+        "date": "2026-12-30",
+        "bills": 0.6059,
+        "coupons": 3.8984,
+        "tsy": 4.5043,
+        "mbs": 1.8571,
+        "agencies": 0.0023,
+        "total": 6.3637
       }
     ],
     "sofr_daily": [
@@ -102062,9 +102076,30 @@
         "vol_t": 3.277,
         "dvp_iorb": 8.0,
         "gcf_iorb": null,
-        "tri_iorb": null,
+        "tri_iorb": 5.0,
         "dvp_vol_t": 3.25,
         "gcf_vol_t": 0.252,
+        "tri_vol_t": 2.455
+      },
+      {
+        "date": "2026-12-30",
+        "sofr": 4.2,
+        "effr": 4.14,
+        "tgcr": 4.18,
+        "bgcr": 4.18,
+        "iorb": 4.15,
+        "rrp_award": 4.0,
+        "sofr_iorb": 5.0,
+        "sofr_effr": 6.0,
+        "sofr_tgcr": 2.0,
+        "p99_p1": 14.0,
+        "p99_iorb": 14.0,
+        "vol_t": 3.247,
+        "dvp_iorb": 7.0,
+        "gcf_iorb": null,
+        "tri_iorb": null,
+        "dvp_vol_t": 3.233,
+        "gcf_vol_t": 0.245,
         "tri_vol_t": null
       }
     ],
@@ -112971,14 +113006,14 @@
         "pd_repo_b": 3247.6
       },
       {
-        "date": "2026-12-30",
-        "sofr_iorb": 5.2,
-        "sofr_disp": 15.0,
+        "date": "2026-12-31",
+        "sofr_iorb": 5.8,
+        "sofr_disp": 15.2,
         "sofr_tgcr": 2.0,
-        "cp_fin_tbill": -4.0,
-        "cp_nf_tbill": 1.0,
-        "pd_pos_b": 474.9,
-        "pd_fails_b": 83.6,
+        "cp_fin_tbill": -3.0,
+        "cp_nf_tbill": 2.0,
+        "pd_pos_b": 454.5,
+        "pd_fails_b": 74.3,
         "pd_repo_b": 3247.6
       }
     ],
@@ -132611,7 +132646,7 @@
         "m2v": 1.419,
         "bkcr_t": 20.009,
         "bkcr_yoy": 6.29,
-        "deps_t": 19.802,
+        "deps_t": 19.803,
         "deps_yoy": 7.01,
         "ci_t": 2.972,
         "ci_yoy": 10.43,
@@ -132711,10 +132746,10 @@
         "m2v": 1.419,
         "bkcr_t": 20.17,
         "bkcr_yoy": 6.6,
-        "deps_t": 19.919,
+        "deps_t": 19.92,
         "deps_yoy": 7.81,
         "ci_t": 3.019,
-        "ci_yoy": 11.79,
+        "ci_yoy": 11.78,
         "sloos": 1.7,
         "sloos_inv": -1.7,
         "mmf_tot_t": 8.397,
@@ -132731,10 +132766,10 @@
         "m2v": 1.419,
         "bkcr_t": 20.221,
         "bkcr_yoy": 6.78,
-        "deps_t": 19.901,
+        "deps_t": 19.902,
         "deps_yoy": 7.26,
         "ci_t": 3.019,
-        "ci_yoy": 11.79,
+        "ci_yoy": 11.78,
         "sloos": 1.7,
         "sloos_inv": -1.7,
         "mmf_tot_t": 8.397,
@@ -132754,7 +132789,7 @@
         "deps_t": 19.93,
         "deps_yoy": 7.58,
         "ci_t": 3.019,
-        "ci_yoy": 11.79,
+        "ci_yoy": 11.78,
         "sloos": 1.7,
         "sloos_inv": -1.7,
         "mmf_tot_t": 8.473,
@@ -132769,12 +132804,12 @@
         "m2_yoy": 6.16,
         "m2_3m_ann": 5.65,
         "m2v": 1.419,
-        "bkcr_t": 20.26,
+        "bkcr_t": 20.261,
         "bkcr_yoy": 7.05,
-        "deps_t": 20.0,
-        "deps_yoy": 7.73,
+        "deps_t": 20.001,
+        "deps_yoy": 7.74,
         "ci_t": 3.019,
-        "ci_yoy": 11.79,
+        "ci_yoy": 11.78,
         "sloos": 1.7,
         "sloos_inv": -1.7,
         "mmf_tot_t": 8.473,
@@ -132791,10 +132826,10 @@
         "m2v": 1.419,
         "bkcr_t": 20.255,
         "bkcr_yoy": 6.93,
-        "deps_t": 19.922,
+        "deps_t": 19.923,
         "deps_yoy": 7.22,
         "ci_t": 3.019,
-        "ci_yoy": 11.47,
+        "ci_yoy": 11.46,
         "sloos": 1.7,
         "sloos_inv": -1.7,
         "mmf_tot_t": 8.473,
@@ -132804,17 +132839,17 @@
         "mmf_tsy_t": 3.62
       },
       {
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "m2_t": 23.623,
         "m2_yoy": 5.8,
         "m2_3m_ann": 3.62,
         "m2v": 1.419,
         "bkcr_t": 20.255,
         "bkcr_yoy": 6.79,
-        "deps_t": 19.922,
-        "deps_yoy": 6.85,
+        "deps_t": 19.923,
+        "deps_yoy": 6.86,
         "ci_t": 3.019,
-        "ci_yoy": 11.47,
+        "ci_yoy": 11.46,
         "sloos": 1.7,
         "sloos_inv": -1.7,
         "mmf_tot_t": 8.473,
@@ -166557,7 +166592,7 @@
         "dtwex": 119.57,
         "dtwex_26w": -6.75,
         "dxy": 97.65,
-        "stables_b": 258.64,
+        "stables_b": 258.63,
         "stables_yoy": 58.0
       },
       {
@@ -166593,7 +166628,7 @@
         "dtwex": 121.72,
         "dtwex_26w": -4.98,
         "dxy": 98.69,
-        "stables_b": 260.61,
+        "stables_b": 260.58,
         "stables_yoy": 59.9
       },
       {
@@ -166629,7 +166664,7 @@
         "dtwex": 120.5,
         "dtwex_26w": -6.0,
         "dxy": 98.18,
-        "stables_b": 263.28,
+        "stables_b": 263.26,
         "stables_yoy": 59.5
       },
       {
@@ -166665,7 +166700,7 @@
         "dtwex": 120.64,
         "dtwex_26w": -5.67,
         "dxy": 97.85,
-        "stables_b": 269.28,
+        "stables_b": 269.26,
         "stables_yoy": 61.6
       },
       {
@@ -166701,7 +166736,7 @@
         "dtwex": 121.08,
         "dtwex_26w": -4.74,
         "dxy": 97.72,
-        "stables_b": 270.5,
+        "stables_b": 270.47,
         "stables_yoy": 59.9
       },
       {
@@ -166737,7 +166772,7 @@
         "dtwex": 120.26,
         "dtwex_26w": -6.03,
         "dxy": 97.77,
-        "stables_b": 276.84,
+        "stables_b": 276.81,
         "stables_yoy": 62.9
       },
       {
@@ -166773,7 +166808,7 @@
         "dtwex": 120.76,
         "dtwex_26w": -4.24,
         "dxy": 97.77,
-        "stables_b": 281.85,
+        "stables_b": 281.82,
         "stables_yoy": 66.1
       },
       {
@@ -166809,7 +166844,7 @@
         "dtwex": 119.95,
         "dtwex_26w": -4.8,
         "dxy": 97.55,
-        "stables_b": 281.72,
+        "stables_b": 281.69,
         "stables_yoy": 65.8
       },
       {
@@ -166845,7 +166880,7 @@
         "dtwex": 119.66,
         "dtwex_26w": -5.02,
         "dxy": 97.64,
-        "stables_b": 286.54,
+        "stables_b": 286.51,
         "stables_yoy": 67.5
       },
       {
@@ -166881,7 +166916,7 @@
         "dtwex": 120.54,
         "dtwex_26w": -4.61,
         "dxy": 98.15,
-        "stables_b": 289.87,
+        "stables_b": 289.84,
         "stables_yoy": 68.1
       },
       {
@@ -166917,7 +166952,7 @@
         "dtwex": 120.43,
         "dtwex_26w": -3.45,
         "dxy": 97.72,
-        "stables_b": 294.94,
+        "stables_b": 294.91,
         "stables_yoy": 71.8
       },
       {
@@ -166953,8 +166988,8 @@
         "dtwex": 121.09,
         "dtwex_26w": -3.2,
         "dxy": 98.98,
-        "stables_b": 298.22,
-        "stables_yoy": 74.2
+        "stables_b": 298.19,
+        "stables_yoy": 74.1
       },
       {
         "date": "2025-10-17",
@@ -166989,7 +167024,7 @@
         "dtwex": 120.67,
         "dtwex_26w": -2.0,
         "dxy": 98.43,
-        "stables_b": 301.1,
+        "stables_b": 301.06,
         "stables_yoy": 75.9
       },
       {
@@ -167025,7 +167060,7 @@
         "dtwex": 120.95,
         "dtwex_26w": -1.6,
         "dxy": 98.95,
-        "stables_b": 302.16,
+        "stables_b": 302.12,
         "stables_yoy": 77.8
       },
       {
@@ -167061,7 +167096,7 @@
         "dtwex": 121.28,
         "dtwex_26w": -1.51,
         "dxy": 99.8,
-        "stables_b": 301.11,
+        "stables_b": 301.08,
         "stables_yoy": 75.4
       },
       {
@@ -167097,7 +167132,7 @@
         "dtwex": 121.69,
         "dtwex_26w": -0.87,
         "dxy": 99.6,
-        "stables_b": 299.04,
+        "stables_b": 299.0,
         "stables_yoy": 70.4
       },
       {
@@ -167133,7 +167168,7 @@
         "dtwex": 120.77,
         "dtwex_26w": -1.66,
         "dxy": 99.27,
-        "stables_b": 299.08,
+        "stables_b": 299.04,
         "stables_yoy": 64.6
       },
       {
@@ -167169,7 +167204,7 @@
         "dtwex": 121.69,
         "dtwex_26w": -0.29,
         "dxy": 100.18,
-        "stables_b": 297.27,
+        "stables_b": 297.22,
         "stables_yoy": 59.6
       },
       {
@@ -167205,8 +167240,8 @@
         "dtwex": 121.24,
         "dtwex_26w": -0.26,
         "dxy": 99.46,
-        "stables_b": 300.02,
-        "stables_yoy": 56.3
+        "stables_b": 299.89,
+        "stables_yoy": 56.2
       },
       {
         "date": "2025-12-05",
@@ -167241,8 +167276,8 @@
         "dtwex": 120.68,
         "dtwex_26w": -0.23,
         "dxy": 98.99,
-        "stables_b": 302.72,
-        "stables_yoy": 55.5
+        "stables_b": 302.61,
+        "stables_yoy": 55.4
       },
       {
         "date": "2025-12-12",
@@ -167277,8 +167312,8 @@
         "dtwex": 119.98,
         "dtwex_26w": -0.16,
         "dxy": 98.4,
-        "stables_b": 304.79,
-        "stables_yoy": 52.3
+        "stables_b": 304.68,
+        "stables_yoy": 52.2
       },
       {
         "date": "2025-12-19",
@@ -167313,8 +167348,8 @@
         "dtwex": 120.05,
         "dtwex_26w": -0.56,
         "dxy": 98.6,
-        "stables_b": 303.61,
-        "stables_yoy": 49.9
+        "stables_b": 303.55,
+        "stables_yoy": 49.8
       },
       {
         "date": "2025-12-26",
@@ -167349,7 +167384,7 @@
         "dtwex": 119.44,
         "dtwex_26w": -0.17,
         "dxy": 98.02,
-        "stables_b": 303.19,
+        "stables_b": 303.16,
         "stables_yoy": 48.9
       },
       {
@@ -167385,7 +167420,7 @@
         "dtwex": 119.75,
         "dtwex_26w": 0.43,
         "dxy": 98.42,
-        "stables_b": 301.71,
+        "stables_b": 301.68,
         "stables_yoy": 48.8
       },
       {
@@ -167421,8 +167456,8 @@
         "dtwex": 120.09,
         "dtwex_26w": 0.21,
         "dxy": 99.13,
-        "stables_b": 302.23,
-        "stables_yoy": 48.2
+        "stables_b": 302.21,
+        "stables_yoy": 48.1
       },
       {
         "date": "2026-01-16",
@@ -167457,7 +167492,7 @@
         "dtwex": 120.0,
         "dtwex_26w": -0.53,
         "dxy": 99.39,
-        "stables_b": 304.94,
+        "stables_b": 304.91,
         "stables_yoy": 48.1
       },
       {
@@ -167493,7 +167528,7 @@
         "dtwex": 119.2,
         "dtwex_26w": -0.31,
         "dxy": 97.6,
-        "stables_b": 302.28,
+        "stables_b": 302.25,
         "stables_yoy": 41.9
       },
       {
@@ -167529,7 +167564,7 @@
         "dtwex": 117.44,
         "dtwex_26w": -3.52,
         "dxy": 96.99,
-        "stables_b": 300.16,
+        "stables_b": 300.14,
         "stables_yoy": 39.5
       },
       {
@@ -167565,7 +167600,7 @@
         "dtwex": 118.5,
         "dtwex_26w": -1.66,
         "dxy": 97.63,
-        "stables_b": 298.45,
+        "stables_b": 298.43,
         "stables_yoy": 35.2
       },
       {
@@ -167601,7 +167636,7 @@
         "dtwex": 117.54,
         "dtwex_26w": -2.58,
         "dxy": 96.88,
-        "stables_b": 300.06,
+        "stables_b": 300.03,
         "stables_yoy": 34.7
       },
       {
@@ -167637,7 +167672,7 @@
         "dtwex": 118.24,
         "dtwex_26w": -2.35,
         "dxy": 97.8,
-        "stables_b": 300.5,
+        "stables_b": 300.47,
         "stables_yoy": 34.2
       },
       {
@@ -167673,8 +167708,8 @@
         "dtwex": 117.9,
         "dtwex_26w": -1.96,
         "dxy": 97.61,
-        "stables_b": 301.28,
-        "stables_yoy": 35.7
+        "stables_b": 301.25,
+        "stables_yoy": 35.6
       },
       {
         "date": "2026-03-06",
@@ -167709,7 +167744,7 @@
         "dtwex": 119.57,
         "dtwex_26w": -0.99,
         "dxy": 98.99,
-        "stables_b": 304.6,
+        "stables_b": 304.58,
         "stables_yoy": 36.0
       },
       {
@@ -167745,7 +167780,7 @@
         "dtwex": 119.82,
         "dtwex_26w": -0.11,
         "dxy": 100.36,
-        "stables_b": 306.85,
+        "stables_b": 306.82,
         "stables_yoy": 35.7
       },
       {
@@ -167781,7 +167816,7 @@
         "dtwex": 120.18,
         "dtwex_26w": 0.43,
         "dxy": 99.65,
-        "stables_b": 307.13,
+        "stables_b": 307.1,
         "stables_yoy": 34.7
       },
       {
@@ -167817,7 +167852,7 @@
         "dtwex": 120.39,
         "dtwex_26w": -0.13,
         "dxy": 100.15,
-        "stables_b": 305.76,
+        "stables_b": 305.73,
         "stables_yoy": 32.7
       },
       {
@@ -167853,7 +167888,7 @@
         "dtwex": 120.5,
         "dtwex_26w": 0.06,
         "dxy": 100.03,
-        "stables_b": 306.51,
+        "stables_b": 306.5,
         "stables_yoy": 32.6
       },
       {
@@ -167889,7 +167924,7 @@
         "dtwex": 118.9,
         "dtwex_26w": -1.81,
         "dxy": 98.65,
-        "stables_b": 307.43,
+        "stables_b": 307.41,
         "stables_yoy": 34.4
       },
       {
@@ -167925,7 +167960,7 @@
         "dtwex": 118.36,
         "dtwex_26w": -1.91,
         "dxy": 98.1,
-        "stables_b": 309.75,
+        "stables_b": 309.73,
         "stables_yoy": 34.8
       },
       {
@@ -167961,7 +167996,7 @@
         "dtwex": 118.72,
         "dtwex_26w": -1.85,
         "dxy": 98.51,
-        "stables_b": 310.17,
+        "stables_b": 310.14,
         "stables_yoy": 33.5
       },
       {
@@ -167997,7 +168032,7 @@
         "dtwex": 118.67,
         "dtwex_26w": -2.15,
         "dxy": 98.21,
-        "stables_b": 309.83,
+        "stables_b": 309.81,
         "stables_yoy": 30.9
       },
       {
@@ -168033,7 +168068,7 @@
         "dtwex": 118.01,
         "dtwex_26w": -3.03,
         "dxy": 97.84,
-        "stables_b": 312.2,
+        "stables_b": 312.17,
         "stables_yoy": 31.6
       },
       {
@@ -168069,7 +168104,7 @@
         "dtwex": 118.67,
         "dtwex_26w": -1.74,
         "dxy": 99.27,
-        "stables_b": 311.5,
+        "stables_b": 311.48,
         "stables_yoy": 31.1
       },
       {
@@ -168105,7 +168140,7 @@
         "dtwex": 119.37,
         "dtwex_26w": -1.91,
         "dxy": 99.32,
-        "stables_b": 311.76,
+        "stables_b": 311.73,
         "stables_yoy": 29.9
       },
       {
@@ -168141,7 +168176,7 @@
         "dtwex": 119.03,
         "dtwex_26w": -1.82,
         "dxy": 98.91,
-        "stables_b": 309.79,
+        "stables_b": 309.77,
         "stables_yoy": 28.6
       },
       {
@@ -168177,7 +168212,7 @@
         "dtwex": 119.36,
         "dtwex_26w": -1.09,
         "dxy": 100.07,
-        "stables_b": 306.4,
+        "stables_b": 306.38,
         "stables_yoy": 26.1
       },
       {
@@ -168213,7 +168248,7 @@
         "dtwex": 120.12,
         "dtwex_26w": 0.11,
         "dxy": 99.75,
-        "stables_b": 304.38,
+        "stables_b": 304.35,
         "stables_yoy": 24.5
       },
       {
@@ -168249,7 +168284,7 @@
         "dtwex": 120.4,
         "dtwex_26w": 0.29,
         "dxy": 100.85,
-        "stables_b": 304.14,
+        "stables_b": 304.11,
         "stables_yoy": 24.1
       },
       {
@@ -168285,7 +168320,7 @@
         "dtwex": 121.06,
         "dtwex_26w": 1.36,
         "dxy": 101.36,
-        "stables_b": 302.93,
+        "stables_b": 302.9,
         "stables_yoy": 23.0
       },
       {
@@ -168321,7 +168356,7 @@
         "dtwex": 120.69,
         "dtwex_26w": 0.79,
         "dxy": 100.86,
-        "stables_b": 299.91,
+        "stables_b": 299.89,
         "stables_yoy": 20.8
       },
       {
@@ -168357,7 +168392,7 @@
         "dtwex": 120.75,
         "dtwex_26w": 0.55,
         "dxy": 100.97,
-        "stables_b": 298.78,
+        "stables_b": 298.75,
         "stables_yoy": 19.3
       },
       {
@@ -168393,7 +168428,7 @@
         "dtwex": 120.33,
         "dtwex_26w": 0.28,
         "dxy": 100.75,
-        "stables_b": 297.19,
+        "stables_b": 297.16,
         "stables_yoy": 17.0
       },
       {
@@ -168429,7 +168464,7 @@
         "dtwex": 120.91,
         "dtwex_26w": 1.44,
         "dxy": 101.47,
-        "stables_b": 297.71,
+        "stables_b": 297.68,
         "stables_yoy": 15.1
       },
       {
@@ -168465,7 +168500,7 @@
         "dtwex": 119.68,
         "dtwex_26w": 1.9,
         "dxy": 99.8,
-        "stables_b": 294.64,
+        "stables_b": 294.61,
         "stables_yoy": 13.1
       },
       {
@@ -168501,7 +168536,7 @@
         "dtwex": 119.51,
         "dtwex_26w": 0.85,
         "dxy": 99.6,
-        "stables_b": 295.15,
+        "stables_b": 295.12,
         "stables_yoy": 12.1
       },
       {
@@ -168537,7 +168572,7 @@
         "dtwex": 119.18,
         "dtwex_26w": 1.4,
         "dxy": 99.67,
-        "stables_b": 295.24,
+        "stables_b": 295.22,
         "stables_yoy": 9.6
       },
       {
@@ -168573,7 +168608,7 @@
         "dtwex": 118.25,
         "dtwex_26w": 0.02,
         "dxy": 98.8,
-        "stables_b": 297.14,
+        "stables_b": 297.11,
         "stables_yoy": 9.8
       },
       {
@@ -168609,7 +168644,7 @@
         "dtwex": 118.36,
         "dtwex_26w": 0.39,
         "dxy": 99.7,
-        "stables_b": 298.35,
+        "stables_b": 298.32,
         "stables_yoy": 7.8
       },
       {
@@ -168645,7 +168680,7 @@
         "dtwex": 118.13,
         "dtwex_26w": -1.21,
         "dxy": 99.16,
-        "stables_b": 299.51,
+        "stables_b": 299.48,
         "stables_yoy": 6.3
       },
       {
@@ -168681,7 +168716,7 @@
         "dtwex": 118.08,
         "dtwex_26w": -1.46,
         "dxy": 99.12,
-        "stables_b": 299.47,
+        "stables_b": 299.43,
         "stables_yoy": 6.3
       },
       {
@@ -168717,7 +168752,7 @@
         "dtwex": 119.35,
         "dtwex_26w": -0.69,
         "dxy": 100.22,
-        "stables_b": 299.43,
+        "stables_b": 299.39,
         "stables_yoy": 4.5
       },
       {
@@ -168753,7 +168788,7 @@
         "dtwex": 120.55,
         "dtwex_26w": 0.14,
         "dxy": 100.97,
-        "stables_b": 301.49,
+        "stables_b": 301.44,
         "stables_yoy": 4.0
       },
       {
@@ -168789,7 +168824,7 @@
         "dtwex": 121.79,
         "dtwex_26w": 1.07,
         "dxy": 101.93,
-        "stables_b": 303.15,
+        "stables_b": 303.1,
         "stables_yoy": 2.8
       },
       {
@@ -168825,7 +168860,7 @@
         "dtwex": 121.45,
         "dtwex_26w": 2.14,
         "dxy": 102.21,
-        "stables_b": 303.19,
+        "stables_b": 303.14,
         "stables_yoy": 1.7
       },
       {
@@ -168861,7 +168896,7 @@
         "dtwex": 121.57,
         "dtwex_26w": 2.71,
         "dxy": 101.84,
-        "stables_b": 301.84,
+        "stables_b": 301.79,
         "stables_yoy": 0.2
       },
       {
@@ -168897,7 +168932,7 @@
         "dtwex": 121.35,
         "dtwex_26w": 2.22,
         "dxy": 101.81,
-        "stables_b": 299.9,
+        "stables_b": 299.86,
         "stables_yoy": -0.7
       },
       {
@@ -168933,7 +168968,7 @@
         "dtwex": 121.74,
         "dtwex_26w": 2.58,
         "dxy": 101.88,
-        "stables_b": 296.39,
+        "stables_b": 296.36,
         "stables_yoy": -1.6
       },
       {
@@ -168969,7 +169004,7 @@
         "dtwex": 121.51,
         "dtwex_26w": 2.96,
         "dxy": 102.3,
-        "stables_b": 291.08,
+        "stables_b": 291.05,
         "stables_yoy": -2.7
       },
       {
@@ -169005,7 +169040,7 @@
         "dtwex": 122.54,
         "dtwex_26w": 3.26,
         "dxy": 103.41,
-        "stables_b": 286.92,
+        "stables_b": 286.89,
         "stables_yoy": -4.1
       },
       {
@@ -169041,7 +169076,7 @@
         "dtwex": 123.53,
         "dtwex_26w": 3.48,
         "dxy": 103.81,
-        "stables_b": 282.57,
+        "stables_b": 282.54,
         "stables_yoy": -4.9
       },
       {
@@ -169077,7 +169112,7 @@
         "dtwex": 124.1,
         "dtwex_26w": 4.26,
         "dxy": 104.01,
-        "stables_b": 281.05,
+        "stables_b": 281.03,
         "stables_yoy": -6.3
       },
       {
@@ -169113,7 +169148,7 @@
         "dtwex": 124.62,
         "dtwex_26w": 4.4,
         "dxy": 104.9,
-        "stables_b": 279.44,
+        "stables_b": 279.4,
         "stables_yoy": -7.7
       },
       {
@@ -169149,7 +169184,7 @@
         "dtwex": 125.2,
         "dtwex_26w": 4.23,
         "dxy": 105.51,
-        "stables_b": 280.6,
+        "stables_b": 280.54,
         "stables_yoy": -7.9
       },
       {
@@ -169185,7 +169220,7 @@
         "dtwex": 125.78,
         "dtwex_26w": 4.47,
         "dxy": 106.29,
-        "stables_b": 280.13,
+        "stables_b": 280.08,
         "stables_yoy": -7.7
       },
       {
@@ -169221,19 +169256,19 @@
         "dtwex": 125.37,
         "dtwex_26w": 3.57,
         "dxy": 106.06,
-        "stables_b": 278.81,
+        "stables_b": 278.76,
         "stables_yoy": -8.0
       },
       {
-        "date": "2026-12-30",
-        "fed_usd": 6.758,
+        "date": "2026-12-31",
+        "fed_usd": 6.751,
         "ecb_usd": 6.375,
         "boj_usd": 3.877,
         "boe_usd": 0.131,
-        "g3_usd": 17.01,
-        "g3_yoy": -6.52,
-        "g3_cfx": 19.19,
-        "g3_cfx_yoy": -2.95,
+        "g3_usd": 17.002,
+        "g3_yoy": -6.56,
+        "g3_cfx": 19.183,
+        "g3_cfx_yoy": -2.99,
         "ecb_cfx": 6.645,
         "boj_cfx": 5.787,
         "boe_cfx": 0.135,
@@ -169256,8 +169291,8 @@
         "contrib_uk": -0.07,
         "dtwex": 125.37,
         "dtwex_26w": 3.88,
-        "dxy": 107.0,
-        "stables_b": 278.67,
+        "dxy": 107.44,
+        "stables_b": 278.62,
         "stables_yoy": -7.6
       }
     ],
@@ -190074,25 +190109,25 @@
         "ami_comp_z": 0.3
       },
       {
-        "date": "2026-12-30",
-        "move": 88.6,
-        "vix": 16.8,
-        "vix3m": 19.1,
-        "vix_ratio": 0.88,
-        "ofr_fsi": -2.321,
+        "date": "2026-12-31",
+        "move": 100.3,
+        "vix": 17.7,
+        "vix3m": 19.8,
+        "vix_ratio": 0.893,
+        "ofr_fsi": -2.377,
         "nfci": -0.458,
         "anfci": -0.477,
         "nfci_lev": -0.036,
         "nfci_cred": 0.019,
         "nfci_risk": -0.521,
         "stlfsi": -0.725,
-        "hy_oas": 3.51,
+        "hy_oas": 3.56,
         "ig_oas": 0.96,
-        "ccc_oas": 13.35,
-        "ami_spy": 0.023,
-        "ami_tlt": 0.141,
-        "ami_hyg": 0.061,
-        "ami_comp_z": 0.46
+        "ccc_oas": 13.44,
+        "ami_spy": 0.024,
+        "ami_tlt": 0.159,
+        "ami_hyg": 0.069,
+        "ami_comp_z": 0.33
       }
     ],
     "ofr_fsi": [
@@ -220179,6 +220214,18 @@
         "us": -1.088,
         "oae": -0.797,
         "em": -0.435
+      },
+      {
+        "date": "2026-12-29",
+        "fsi": -2.377,
+        "credit": -0.778,
+        "equity_val": -0.38,
+        "safe_assets": -0.308,
+        "funding": -0.152,
+        "volatility": -0.759,
+        "us": -1.086,
+        "oae": -0.851,
+        "em": -0.44
       }
     ],
     "amihud": [
@@ -241898,23 +241945,32 @@
         "spy_dvol": 36.82,
         "tlt_dvol": 2.51,
         "hyg_dvol": 2.46
+      },
+      {
+        "date": "2026-12-31",
+        "spy": 0.024,
+        "tlt": 0.159,
+        "hyg": 0.069,
+        "spy_dvol": 37.91,
+        "tlt_dvol": 2.61,
+        "hyg_dvol": 2.48
       }
     ]
   },
   "observations": {
-    "as_of_date": "2026-12-30",
-    "headline": "Aggregate market liquidity sits at 51.4/100 (NEUTRAL / WATCH), with a stable impulse (4W: +0.8 pts, 13W: +1.3 pts) and 14/22 indicators supportive versus 4 tightening/stressed. Money & Credit leads (65.5/100), while Global Liquidity lags (45.3/100).",
+    "as_of_date": "2026-12-31",
+    "headline": "Aggregate market liquidity sits at 49.7/100 (NEUTRAL / WATCH), with a stable impulse (4W: -0.9 pts, 13W: -0.5 pts) and 12/22 indicators supportive versus 5 tightening/stressed. Money & Credit leads (65.5/100), while Fed Balance Sheet lags (41.6/100).",
     "breadth": {
-      "supportive": 14,
-      "neutral": 4,
-      "tight": 4,
+      "supportive": 12,
+      "neutral": 5,
+      "tight": 5,
       "total": 22
     },
     "top_drivers": [
       {
         "id": "mon_ci",
         "label": "C&I Loan Growth (YoY %)",
-        "display_val": "+11.47%",
+        "display_val": "+11.46%",
         "score": 73.8,
         "z_score": 1.43,
         "pillar_key": "money",
@@ -241927,9 +241983,9 @@
       {
         "id": "repo_cp",
         "label": "3M Fin CP − 3M T-Bill",
-        "display_val": "-4.0 bps",
-        "score": 71.5,
-        "z_score": 1.29,
+        "display_val": "-3.0 bps",
+        "score": 70.1,
+        "z_score": 1.21,
         "pillar_key": "repo",
         "signal": {
           "label": "EASING / AMPLE",
@@ -241940,9 +241996,9 @@
       {
         "id": "st_ofr",
         "label": "OFR Financial Stress Index",
-        "display_val": "-2.32",
-        "score": 65.5,
-        "z_score": 0.93,
+        "display_val": "-2.38",
+        "score": 66.2,
+        "z_score": 0.97,
         "pillar_key": "stress",
         "signal": {
           "label": "SUPPORTIVE",
@@ -241955,10 +242011,23 @@
       {
         "id": "repo_si",
         "label": "SOFR − IORB Spread (5D MA)",
-        "display_val": "+5.2 bps",
-        "score": 15.6,
-        "z_score": -2.06,
+        "display_val": "+5.8 bps",
+        "score": 13.9,
+        "z_score": -2.17,
         "pillar_key": "repo",
+        "signal": {
+          "label": "STRESSED",
+          "level": "alert",
+          "color": "#f43f5e"
+        }
+      },
+      {
+        "id": "st_hy",
+        "label": "US High Yield OAS",
+        "display_val": "3.56%",
+        "score": 24.6,
+        "z_score": -1.52,
+        "pillar_key": "stress",
         "signal": {
           "label": "STRESSED",
           "level": "alert",
@@ -241968,23 +242037,10 @@
       {
         "id": "fed_res_gdp",
         "label": "Bank Reserves (% Nominal GDP)",
-        "display_val": "8.92%",
-        "score": 25.7,
-        "z_score": -1.46,
+        "display_val": "8.96%",
+        "score": 26.0,
+        "z_score": -1.44,
         "pillar_key": "fed",
-        "signal": {
-          "label": "TIGHTENING",
-          "level": "orange",
-          "color": "#fb923c"
-        }
-      },
-      {
-        "id": "st_hy",
-        "label": "US High Yield OAS",
-        "display_val": "3.51%",
-        "score": 27.1,
-        "z_score": -1.37,
-        "pillar_key": "stress",
         "signal": {
           "label": "TIGHTENING",
           "level": "orange",
@@ -241999,8 +242055,8 @@
         "pillar_label": "Fed Balance Sheet",
         "title": "Reserve Cushion Thinning Near Watch Threshold",
         "severity": "warn",
-        "metric_badge": "NL $5.84T · 8.92% GDP",
-        "body": "Fed Net Liquidity (WALCL − TGA − ON RRP) stands at $5.84T (4W: -$6B, 13W: -$4B, YoY: +1.41%). Bank reserves sit at $2.95T (8.92% of GDP), inside the lower 8–9% watch band approaching scarcity. With ON RRP virtually depleted at $0.6B, Treasury TGA swings (currently $914B) now pass directly through to bank reserves dollar-for-dollar. Emergency backstops total $10.6B (SRF $0.0B, Discount Window $10.2B, FX Swaps $0.3B)."
+        "metric_badge": "NL $5.80T · 8.96% GDP",
+        "body": "Fed Net Liquidity (WALCL − TGA − ON RRP) stands at $5.80T (4W: -$46B, 13W: -$45B, YoY: +0.71%). Bank reserves sit at $2.96T (8.96% of GDP), inside the lower 8–9% watch band approaching scarcity. With ON RRP virtually depleted at $22.3B, Treasury TGA swings (currently $925B) now pass directly through to bank reserves dollar-for-dollar. Emergency backstops total $33.9B (SRF $20.5B, Discount Window $13.1B, FX Swaps $0.3B)."
       },
       {
         "id": "obs_repo",
@@ -242008,8 +242064,8 @@
         "pillar_label": "Repo & Plumbing",
         "title": "Overnight Repo Spreads & Tail Dispersion Check",
         "severity": "warn",
-        "metric_badge": "SOFR−IORB +6.0 bps",
-        "body": "Daily SOFR − IORB printed +6.0 bps (5D MA: +5.2 bps), pointing to active secured-funding pressure above the reserve rate. Tail stress shows 99th-pct SOFR at +15.0 bps vs. IORB with a 14.0 bps intraday 99th–1st range; cleared-minus-tri-party SOFR − TGCR averages +2.0 bps. Primary dealers carry $474.9B in net Treasuries with $83.6B in fails-to-deliver, while 3M Financial CP − T-Bill sits at -4.0 bps."
+        "metric_badge": "SOFR−IORB +5.0 bps",
+        "body": "Daily SOFR − IORB printed +5.0 bps (5D MA: +5.8 bps), pointing to active secured-funding pressure above the reserve rate. Tail stress shows 99th-pct SOFR at +14.0 bps vs. IORB with a 14.0 bps intraday 99th–1st range; cleared-minus-tri-party SOFR − TGCR averages +2.0 bps. Primary dealers carry $454.5B in net Treasuries with $74.3B in fails-to-deliver, while 3M Financial CP − T-Bill sits at -3.0 bps."
       },
       {
         "id": "obs_money",
@@ -242018,7 +242074,7 @@
         "title": "Domestic Credit & Money Remain the Main Tailwind",
         "severity": "cool",
         "metric_badge": "M2 +5.80% · C&I +11.5%",
-        "body": "US M2 is expanding +5.80% YoY (+3.62% 3M annualized) to $23.62T, supported by private credit creation: commercial bank credit is up +6.79% YoY and C&I loans are growing +11.47% YoY. Fed SLOOS stands at +1.7% (near neutral — removing a major credit headwind). Money Market Fund dry powder holds $8.63T (OFR mix: $3.73T Treasuries, $2.86T private repo)."
+        "body": "US M2 is expanding +5.80% YoY (+3.62% 3M annualized) to $23.62T, supported by private credit creation: commercial bank credit is up +6.79% YoY and C&I loans are growing +11.46% YoY. Fed SLOOS stands at +1.7% (near neutral — removing a major credit headwind). Money Market Fund dry powder holds $8.63T (OFR mix: $3.73T Treasuries, $2.86T private repo)."
       },
       {
         "id": "obs_global",
@@ -242027,7 +242083,7 @@
         "title": "Global G5 Money Growing Modestly Amid Firm USD",
         "severity": "warn",
         "metric_badge": "G5 +5.13% YoY",
-        "body": "Global G5 broad money totals $109.0T USD (+5.13% YoY, -2.11% 3M ann.). Constant-FX G5 YoY is +4.88%, indicating FX swings are modestly boosting USD totals. G3 central bank balance sheets are -6.52% YoY in USD (-2.95% constant-FX). China M2 grows +7.1% YoY (M1: +4.2%), while Broad USD moved +3.88% over 6M (tightening offshore dollar funding) and USD stablecoins stand at $278.7B (-7.6% YoY)."
+        "body": "Global G5 broad money totals $109.0T USD (+5.13% YoY, -2.11% 3M ann.). Constant-FX G5 YoY is +4.88%, indicating FX swings are modestly boosting USD totals. G3 central bank balance sheets are -6.56% YoY in USD (-2.99% constant-FX). China M2 grows +7.1% YoY (M1: +4.2%), while Broad USD moved +3.88% over 6M (tightening offshore dollar funding) and USD stablecoins stand at $278.6B (-7.6% YoY)."
       },
       {
         "id": "obs_stress",
@@ -242035,8 +242091,8 @@
         "pillar_label": "Stress & Depth",
         "title": "Calm Vol & Systemic Stress vs. Credit-Spread Z-Score",
         "severity": "warn",
-        "metric_badge": "MOVE 88.6 · FSI -2.32",
-        "body": "Treasury volatility MOVE is 88.6 (benign collateral-haircut backdrop below 100) with VIX/VIX3M at 0.880 (in contango — calm). OFR FSI prints -2.32 (least-loose sub-component: Funding at -0.14), Chicago Fed NFCI is -0.458, and STLFSI4 is -0.725. Credit spreads show HY OAS at 3.51% (trailing 5Y liquidity Z: -1.37σ), while composite ETF Amihud depth Z stands at +0.46σ."
+        "metric_badge": "MOVE 100.3 · FSI -2.38",
+        "body": "Treasury volatility MOVE is 100.3 (benign collateral-haircut backdrop below 100) with VIX/VIX3M at 0.893 (in contango — calm). OFR FSI prints -2.38 (least-loose sub-component: Funding at -0.15), Chicago Fed NFCI is -0.458, and STLFSI4 is -0.725. Credit spreads show HY OAS at 3.56% (trailing 5Y liquidity Z: -1.52σ), while composite ETF Amihud depth Z stands at +0.33σ."
       },
       {
         "id": "obs_watch",
@@ -242044,8 +242100,8 @@
         "pillar_label": "Watchpoints",
         "title": "Key Drags & Regime-Shift Triggers",
         "severity": "alert",
-        "metric_badge": "4 tight · 14 supportive",
-        "body": "Current biggest drags: SOFR − IORB Spread (5D MA) (+5.2 bps, Z -2.06σ), Bank Reserves (% Nominal GDP) (8.92%, Z -1.46σ), US High Yield OAS (3.51%, Z -1.37σ). Regime-shift watchpoints to the downside: bank reserves slipping below 8.5% of GDP, sustained SOFR − IORB above +10 bps outside quarter-end, MOVE breaking above 110, or OFR FSI crossing above 0. Upside shift toward Ample (>60): reserves stabilizing ≥9.5% GDP, softer Broad USD, and re-accelerating G5 3M money impulse."
+        "metric_badge": "5 tight · 12 supportive",
+        "body": "Current biggest drags: SOFR − IORB Spread (5D MA) (+5.8 bps, Z -2.17σ), US High Yield OAS (3.56%, Z -1.52σ), Bank Reserves (% Nominal GDP) (8.96%, Z -1.44σ). Regime-shift watchpoints to the downside: bank reserves slipping below 8.5% of GDP, sustained SOFR − IORB above +10 bps outside quarter-end, MOVE breaking above 110, or OFR FSI crossing above 0. Upside shift toward Ample (>60): reserves stabilizing ≥9.5% GDP, softer Broad USD, and re-accelerating G5 3M money impulse."
       }
     ]
   }
