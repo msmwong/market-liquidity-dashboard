@@ -4,8 +4,8 @@
     "repo_name": "market-liquidity-dashboard",
     "workflow_file": "update.yml",
     "dashboard_url": "https://msmwong.github.io/market-liquidity-dashboard/",
-    "generated_at_utc": "2027-01-01T06:02:21Z",
-    "generated_at_hkt": "2027-01-01 14:02 HKT",
+    "generated_at_utc": "2027-01-02T05:31:34Z",
+    "generated_at_hkt": "2027-01-02 13:31 HKT",
     "as_of_date": "2026-12-31",
     "const_fx_ref_date": "2020-01-03",
     "indicator_count": 22,
@@ -84,8 +84,8 @@
       },
       "OFR FSI": {
         "status": "ok",
-        "count": 5326,
-        "last_date": "2026-12-29",
+        "count": 5327,
+        "last_date": "2026-12-30",
         "transport": "curl/http2"
       },
       "OFR STFM (10 series)": {
@@ -121,26 +121,26 @@
       "Yahoo Finance (10 tickers)": {
         "status": "ok",
         "count": 10,
-        "last_date": "2027-01-01",
+        "last_date": "2027-01-02",
         "transport": "curl/http2"
       },
       "DefiLlama Stablecoins": {
         "status": "ok",
-        "count": 3321,
-        "last_date": "2027-01-01",
+        "count": 3322,
+        "last_date": "2027-01-02",
         "transport": "curl/http2"
       }
     }
   },
   "composite": {
-    "overall_score": 49.7,
+    "overall_score": 49.6,
     "overall_regime": {
       "label": "NEUTRAL / WATCH",
       "level": "warn",
       "color": "#f59e0b"
     },
-    "impulse_4w": -0.9,
-    "impulse_13w": -0.5,
+    "impulse_4w": -1.0,
+    "impulse_13w": -0.6,
     "impulse_label": "Stable",
     "pillars": {
       "fed": {
@@ -186,7 +186,7 @@
       "stress": {
         "label": "Stress & Depth",
         "weight": 20,
-        "score": 51.6,
+        "score": 51.0,
         "regime": {
           "label": "NEUTRAL / WATCH",
           "level": "warn",
@@ -222,8 +222,8 @@
     "g5_date": "2026-11-01",
     "move": 100.3,
     "move_date": "2026-12-31",
-    "ofr_fsi": -2.38,
-    "ofr_date": "2026-12-29"
+    "ofr_fsi": -2.15,
+    "ofr_date": "2026-12-30"
   },
   "recessions": [
     {
@@ -602,13 +602,13 @@
       "pillar": "Stress & Depth",
       "label": "OFR Financial Stress Index",
       "source": "OFR FSI",
-      "date": "2026-12-29",
-      "raw_val": -2.377,
-      "display_val": "-2.38",
-      "delta_1m": "-0.15",
-      "delta_3m": "-0.34",
-      "z_score": 0.97,
-      "score": 66.2,
+      "date": "2026-12-30",
+      "raw_val": -2.146,
+      "display_val": "-2.15",
+      "delta_1m": "+0.08",
+      "delta_3m": "-0.11",
+      "z_score": 0.81,
+      "score": 63.5,
       "signal": {
         "label": "SUPPORTIVE",
         "level": "cool",
@@ -8907,12 +8907,12 @@
       },
       {
         "date": "2026-12-31",
-        "overall": 49.7,
+        "overall": 49.6,
         "fed": 41.6,
         "repo": 50.4,
         "money": 65.5,
         "global": 45.2,
-        "stress": 51.6
+        "stress": 51.0
       }
     ],
     "overlay": [
@@ -18828,13 +18828,13 @@
       },
       {
         "date": "2026-12-31",
-        "composite": 49.7,
+        "composite": 49.6,
         "fed_nl": 5.803,
         "g5_m2": 108.96,
         "g5_m2_yoy": 5.13,
         "spx": 7265.6,
         "gld": 326.88,
-        "btc": 49938.2
+        "btc": 49323.2
       }
     ],
     "fed": [
@@ -190114,7 +190114,7 @@
         "vix": 17.7,
         "vix3m": 19.8,
         "vix_ratio": 0.893,
-        "ofr_fsi": -2.377,
+        "ofr_fsi": -2.146,
         "nfci": -0.458,
         "anfci": -0.477,
         "nfci_lev": -0.036,
@@ -220226,6 +220226,18 @@
         "us": -1.086,
         "oae": -0.851,
         "em": -0.44
+      },
+      {
+        "date": "2026-12-30",
+        "fsi": -2.146,
+        "credit": -0.781,
+        "equity_val": -0.375,
+        "safe_assets": -0.306,
+        "funding": -0.147,
+        "volatility": -0.537,
+        "us": -1.013,
+        "oae": -0.696,
+        "em": -0.437
       }
     ],
     "amihud": [
@@ -241959,7 +241971,7 @@
   },
   "observations": {
     "as_of_date": "2026-12-31",
-    "headline": "Aggregate market liquidity sits at 49.7/100 (NEUTRAL / WATCH), with a stable impulse (4W: -0.9 pts, 13W: -0.5 pts) and 12/22 indicators supportive versus 5 tightening/stressed. Money & Credit leads (65.5/100), while Fed Balance Sheet lags (41.6/100).",
+    "headline": "Aggregate market liquidity sits at 49.6/100 (NEUTRAL / WATCH), with a stable impulse (4W: -1.0 pts, 13W: -0.6 pts) and 12/22 indicators supportive versus 5 tightening/stressed. Money & Credit leads (65.5/100), while Fed Balance Sheet lags (41.6/100).",
     "breadth": {
       "supportive": 12,
       "neutral": 5,
@@ -241994,12 +242006,12 @@
         }
       },
       {
-        "id": "st_ofr",
-        "label": "OFR Financial Stress Index",
-        "display_val": "-2.38",
-        "score": 66.2,
-        "z_score": 0.97,
-        "pillar_key": "stress",
+        "id": "mon_m2",
+        "label": "US M2 Money Supply (YoY %)",
+        "display_val": "+5.80%",
+        "score": 64.3,
+        "z_score": 0.86,
+        "pillar_key": "money",
         "signal": {
           "label": "SUPPORTIVE",
           "level": "cool",
@@ -242091,8 +242103,8 @@
         "pillar_label": "Stress & Depth",
         "title": "Calm Vol & Systemic Stress vs. Credit-Spread Z-Score",
         "severity": "warn",
-        "metric_badge": "MOVE 100.3 · FSI -2.38",
-        "body": "Treasury volatility MOVE is 100.3 (benign collateral-haircut backdrop below 100) with VIX/VIX3M at 0.893 (in contango — calm). OFR FSI prints -2.38 (least-loose sub-component: Funding at -0.15), Chicago Fed NFCI is -0.458, and STLFSI4 is -0.725. Credit spreads show HY OAS at 3.56% (trailing 5Y liquidity Z: -1.52σ), while composite ETF Amihud depth Z stands at +0.33σ."
+        "metric_badge": "MOVE 100.3 · FSI -2.15",
+        "body": "Treasury volatility MOVE is 100.3 (benign collateral-haircut backdrop below 100) with VIX/VIX3M at 0.893 (in contango — calm). OFR FSI prints -2.15 (least-loose sub-component: Funding at -0.15), Chicago Fed NFCI is -0.458, and STLFSI4 is -0.725. Credit spreads show HY OAS at 3.56% (trailing 5Y liquidity Z: -1.52σ), while composite ETF Amihud depth Z stands at +0.33σ."
       },
       {
         "id": "obs_watch",
